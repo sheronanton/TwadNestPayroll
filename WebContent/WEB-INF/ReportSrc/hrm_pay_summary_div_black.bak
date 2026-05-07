@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="hrm_pay_summary_div_black"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="1080"
+		 pageHeight="936"
+		 columnWidth="1020"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="20"
+		 bottomMargin="20"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="true">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="month_word" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="month" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="year" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="pay_group" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="pay_sub" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA["/home/twad/twadproject/twadphase2gpf/WebContent/Reports/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="unit_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="office_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="pay_process_id" isForPrompting="true" class="java.lang.Integer"/>
+	<queryString><![CDATA[SELECT tot_ded as "TOT_DED",
+  tot_ear as "TOT_EAR",
+  
+  Pay_Bill_Group_Desc as "PAY_BILL_GROUP_DESC",
+ 
+  mst.Pay_Bill_Group_Id as "PAY_BILL_GROUP_ID"
+FROM
+  (SELECT SUM(pay_element_value)AS Tot_Ded ,
+    PAY_BILL_GROUP_ID,
+    
+    Salary_Month,
+    Accounting_Unit_Id,
+    ACCOUNTING_FOR_OFFICE_ID
+  FROM Hrm_Pay_Emp_Recovery_view
+  WHERE PAY_PROCESS_ID      =$P{pay_process_id}::int
+
+ 
+  AND Employee_Id::int          IN
+    (SELECT Employee_id
+    FROM HRM_PAY_REG_BILL_PROC_INCLSN
+    WHERE PAY_PROCESS_ID       =$P{pay_process_id}::int
+     AND Pay_Bill_Sub_Group_Id IN ($P!{pay_sub})
+    
+     
+    )
+  GROUP BY PAY_BILL_GROUP_ID, Salary_Month, Accounting_Unit_Id, ACCOUNTING_FOR_OFFICE_ID
+  )Mst
+JOIN
+  ( select SUM(tot_ear ) as tot_ear,PAY_BILL_GROUP_ID,  Salary_Month,
+    Accounting_Unit_Id from
+  (
+  SELECT SUM(Pay_Element_Value)AS tot_ear,PAY_BILL_GROUP_ID,  Salary_Month,
+    Accounting_Unit_Id
+  FROM Hrm_Pay_Emp_Earnings_Trn
+  WHERE salary_process_id   =$P{pay_process_id}::int
+  AND Pay_Bill_Subgroup_Id IN ($P!{pay_sub})
+  AND Employee_Id          IN
+    (SELECT Employee_id
+    FROM HRM_PAY_REG_BILL_PROC_INCLSN
+    WHERE pay_process_id       =$P{pay_process_id}::int
+    AND Pay_Bill_Sub_Group_Id IN ($P!{pay_sub})
+    )
+  GROUP BY PAY_BILL_GROUP_ID, Salary_Month, Accounting_Unit_Id
+  
+  Union
+  
+  SELECT SUM(Pay_Element_Value)AS tot_ear,PAY_BILL_GROUP_ID,  Salary_Month,
+    Accounting_Unit_Id
+  FROM HRM_PAY_EMP_RECOVERY_VIEW
+  WHERE pay_process_id   =$P{pay_process_id}::int
+  AND Pay_Bill_Subgroup_Id IN ($P!{pay_sub}) AND PAY_ELEMENT_ID='D96'
+  AND Employee_Id          IN
+    (SELECT Employee_id
+    FROM HRM_PAY_REG_BILL_PROC_INCLSN
+    WHERE pay_process_id       =$P{pay_process_id}::int
+    AND Pay_Bill_Sub_Group_Id IN ($P!{pay_sub})
+    )
+  GROUP BY PAY_BILL_GROUP_ID, Salary_Month, Accounting_Unit_Id) as opt1
+ group by PAY_BILL_GROUP_ID, Salary_Month, Accounting_Unit_Id
+  )Ear
+ON Mst.Salary_Month=Ear.Salary_Month 
+JOIN
+  (SELECT Pay_Bill_Group_Id,office_id,
+    Pay_Bill_Group_Desc,
+    Accounting_Unit_Id
+  FROM Hrm_Pay_Bill_Group_Mst
+  )pay
+ON mst.Pay_Bill_Group_Id  =pay.Pay_Bill_Group_Id
+AND pay.Accounting_Unit_Id=mst.Accounting_Unit_Id
+and Pay.office_id=Mst.ACCOUNTING_FOR_OFFICE_ID]]></queryString>
+
+	<field name="TOT_DED" class="java.math.BigDecimal"/>
+	<field name="TOT_EAR" class="java.math.BigDecimal"/>
+	<field name="PAY_BILL_GROUP_DESC" class="java.lang.String"/>
+	<field name="PAY_BILL_GROUP_ID" class="java.lang.String"/>
+
+	<variable name="net_salary" class="java.lang.Double" resetType="Report" calculation="Nothing">
+		<variableExpression><![CDATA[new Double($F{TOT_EAR}.doubleValue()-($F{TOT_DED}.doubleValue() ))]]></variableExpression>
+	</variable>
+
+		<group  name="pay_group" isStartNewPage="true" >
+			<groupExpression><![CDATA[$F{PAY_BILL_GROUP_ID}]]></groupExpression>
+			<groupHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupFooter>
+		</group>
+		<group  name="sub_group" isStartNewPage="true" >
+			<groupExpression><![CDATA[$F{PAY_BILL_GROUP_DESC}]]></groupExpression>
+			<groupHeader>
+			<band height="20"  isSplitAllowed="true" >
+				<subreport  isUsingCache="true">
+					<reportElement
+						x="-28"
+						y="1"
+						width="1048"
+						height="14"
+						forecolor="#0C0202"
+						key="subreport-1"/>
+					<subreportParameter  name="office_id">
+						<subreportParameterExpression><![CDATA[$P{office_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="month">
+						<subreportParameterExpression><![CDATA[$P{month}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="year">
+						<subreportParameterExpression><![CDATA[$P{year}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="month_word">
+						<subreportParameterExpression><![CDATA[$P{month_word}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="pay_group">
+						<subreportParameterExpression><![CDATA[$P{pay_group}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="SUBREPORT_DIR">
+						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="unit_id">
+						<subreportParameterExpression><![CDATA[$P{unit_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="pay_process_id">
+						<subreportParameterExpression><![CDATA[$P{pay_process_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression  class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "pay_summary_earning_subrep_div_black.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="24"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="285"
+						y="3"
+						width="281"
+						height="17"
+						forecolor="#0C0202"
+						key="staticText-6"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font fontName="Bitstream Vera Serif" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Net Salary :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" pattern="#,##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="709"
+						y="3"
+						width="184"
+						height="17"
+						forecolor="#0C0202"
+						key="textField-1"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font fontName="Bitstream Vera Serif" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[$V{net_salary}]]></textFieldExpression>
+				</textField>
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="89"  isSplitAllowed="true" >
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="60"
+						width="1020"
+						height="1"
+						forecolor="#0C0202"
+						key="line"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="743"
+						y="42"
+						width="100"
+						height="18"
+						forecolor="#0C0202"
+						backcolor="#FFFFFF"
+						key="textField"/>
+					<box>					<topPen lineWidth="0.0" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Left">
+						<font fontName="Bitstream Vera Serif" size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{PAGE_NUMBER} + " of "+$V{PAGE_NUMBER}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="45"
+						y="24"
+						width="362"
+						height="17"
+						forecolor="#0C0202"
+						key="textField"/>
+					<box>					<topPen lineWidth="0.0" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineColor="#000000"/>
+</box>
+					<textElement>
+						<font fontName="Bitstream Vera Serif" size="12"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{PAY_BILL_GROUP_DESC}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="2"
+						width="1020"
+						height="18"
+						forecolor="#0C0202"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font fontName="Bitstream Vera Serif" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA["Payroll Summary for the Month of "+$P{month_word}+" "+$P{year}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="dd/MM/yyyy" isBlankWhenNull="false" evaluationTime="Report" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="743"
+						y="23"
+						width="100"
+						height="18"
+						forecolor="#0C0202"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font fontName="Bitstream Vera Serif"/>
+					</textElement>
+				<textFieldExpression   class="java.util.Date"><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="704"
+						y="23"
+						width="39"
+						height="18"
+						forecolor="#0C0202"
+						backcolor="#FFFFFF"
+						key="staticText-1"
+						positionType="Float"/>
+					<box>					<topPen lineWidth="0.0" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineColor="#000000"/>
+</box>
+					<textElement>
+						<font fontName="Bitstream Vera Serif" size="12"/>
+					</textElement>
+				<text><![CDATA[Date:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="704"
+						y="42"
+						width="39"
+						height="18"
+						forecolor="#0C0202"
+						backcolor="#FFFFFF"
+						key="staticText-5"
+						positionType="Float"/>
+					<box>					<topPen lineWidth="0.0" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineColor="#000000"/>
+</box>
+					<textElement>
+						<font fontName="Bitstream Vera Serif" size="12"/>
+					</textElement>
+				<text><![CDATA[Page:]]></text>
+				</staticText>
+				<line direction="TopDown">
+					<reportElement
+						x="-1"
+						y="84"
+						width="1021"
+						height="1"
+						forecolor="#0C0202"
+						key="line"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<staticText>
+					<reportElement
+						x="211"
+						y="68"
+						width="222"
+						height="17"
+						forecolor="#0C0202"
+						key="staticText"
+						positionType="Float"/>
+					<box>					<topPen lineWidth="0.0" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Left">
+						<font fontName="Bitstream Vera Serif" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Earnings/Deductions]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="786"
+						y="67"
+						width="120"
+						height="17"
+						forecolor="#0C0202"
+						key="staticText"
+						positionType="Float"/>
+					<box>					<topPen lineWidth="0.0" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font fontName="Bitstream Vera Serif" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Total Amount]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="41"
+						y="67"
+						width="86"
+						height="17"
+						forecolor="#0C0202"
+						key="staticText-2"
+						positionType="Float"/>
+					<box>					<topPen lineWidth="0.0" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineColor="#000000"/>
+</box>
+					<textElement>
+						<font fontName="Bitstream Vera Serif" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Ac. Code]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="590"
+						y="67"
+						width="113"
+						height="17"
+						forecolor="#0C0202"
+						key="staticText-3"
+						positionType="Float"/>
+					<box>					<topPen lineWidth="0.0" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font fontName="Bitstream Vera Serif" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Amount]]></text>
+				</staticText>
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="20"  isSplitAllowed="true" >
+				<subreport  isUsingCache="true">
+					<reportElement
+						x="-28"
+						y="2"
+						width="1048"
+						height="14"
+						forecolor="#0C0202"
+						key="subreport-2"/>
+					<subreportParameter  name="office_id">
+						<subreportParameterExpression><![CDATA[$P{office_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="month">
+						<subreportParameterExpression><![CDATA[$P{month}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="year">
+						<subreportParameterExpression><![CDATA[$P{year}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="month_word">
+						<subreportParameterExpression><![CDATA[$P{month_word}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="pay_group">
+						<subreportParameterExpression><![CDATA[$P{pay_group}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="SUBREPORT_DIR">
+						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="unit_id">
+						<subreportParameterExpression><![CDATA[$P{unit_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="pay_process_id">
+						<subreportParameterExpression><![CDATA[$P{pay_process_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression  class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "pay_summary_deduc_subrep_div_black.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="23"  isSplitAllowed="true" >
+				<subreport  isUsingCache="true">
+					<reportElement
+						x="-28"
+						y="6"
+						width="1048"
+						height="14"
+						forecolor="#0C0202"
+						key="subreport-3"/>
+					<subreportParameter  name="office_id">
+						<subreportParameterExpression><![CDATA[$P{office_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="month">
+						<subreportParameterExpression><![CDATA[$P{month}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="year">
+						<subreportParameterExpression><![CDATA[$P{year}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="month_word">
+						<subreportParameterExpression><![CDATA[$P{month_word}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="pay_group">
+						<subreportParameterExpression><![CDATA[$F{PAY_BILL_GROUP_ID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="SUBREPORT_DIR">
+						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="unit_id">
+						<subreportParameterExpression><![CDATA[$P{unit_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="pay_sub">
+						<subreportParameterExpression><![CDATA[$P{pay_sub}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="pay_process_id">
+						<subreportParameterExpression><![CDATA[$P{pay_process_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression  class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "hrm_pay_summary_statistics_black.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</summary>
+</jasperReport>

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="pay_bill_rep_subgroup_wise_mst_black_7th"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="1080"
+		 pageHeight="873"
+		 columnWidth="1080"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="month" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="year" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="office_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="pay_group" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="pay_process_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="unit_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="month_word" isForPrompting="false" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" isForPrompting="false" class="java.lang.String">
+		<defaultValueExpression ><![CDATA["/../home/twad/TWAD PAYROLL/payrolltest/WebContent/WEB-INF/ReportSrc/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pay_bill_sub" isForPrompting="true" class="java.lang.String"/>
+	<queryString><![CDATA[Select Pay_Bill_Subgroup_Id as "PAY_BILL_SUBGROUP_ID", Pay_Bill_Sub_Group_Desc as "PAY_BILL_SUB_GROUP_DESC" From  Hrm_Pay_Bill_Subgroup_Mst Where Accounting_Unit_Id=$P{unit_id}::int And  
+Pay_Bill_Group_Id=$P{pay_group}::varchar and Pay_Bill_Subgroup_Id::varchar in ($P!{pay_bill_sub}) order by Pay_Bill_Subgroup_Id]]></queryString>
+
+	<field name="PAY_BILL_SUBGROUP_ID" class="java.lang.String"/>
+	<field name="PAY_BILL_SUB_GROUP_DESC" class="java.lang.String"/>
+
+
+		<group  name="sub" isStartNewPage="true" >
+			<groupExpression><![CDATA[$F{PAY_BILL_SUBGROUP_ID}]]></groupExpression>
+			<groupHeader>
+			<band height="20"  isSplitAllowed="true" >
+				<subreport  isUsingCache="true">
+					<reportElement
+						x="0"
+						y="3"
+						width="1080"
+						height="14"
+						key="subreport-1"/>
+					<subreportParameter  name="office_id">
+						<subreportParameterExpression><![CDATA[$P{office_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="month">
+						<subreportParameterExpression><![CDATA[$P{month}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="year">
+						<subreportParameterExpression><![CDATA[$P{year}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="month_word">
+						<subreportParameterExpression><![CDATA[$P{month_word}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="pay_group">
+						<subreportParameterExpression><![CDATA[$P{pay_group}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="SUBREPORT_DIR">
+						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="unit_id">
+						<subreportParameterExpression><![CDATA[$P{unit_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="pay_sub">
+						<subreportParameterExpression><![CDATA[$F{PAY_BILL_SUBGROUP_ID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="pay_process_id">
+						<subreportParameterExpression><![CDATA[$P{pay_process_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression  class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "pay_bill_rep_home_black_7th.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

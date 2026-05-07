@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+"http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping>
+    <class name="com.nic.hrms.payroll.model.Encash_sanction_details_dao" table="HRM_PAY_ENCASH_FINAL_DETAILS" >
+      
+             
+        <id name="empid" type="integer">
+            <column name="EMPLOYEE_ID" length="6" />
+        </id>
+		<property name="encash_sanc_date" type="date">
+            <column name="ENCASH_SANC_DATE"  />
+        </property>
+        <property name="pay_band_id" type="string">
+            <column name="PAY_BAND_ID" length="5" />
+        </property>       
+         <property name="grade_pay_code" type="string">
+            <column name="GRADEPAY_CODE" length="3" />
+        </property>
+     
+         <property name="design_id" type="integer">
+            <column name="DESIGNATION_ID" length="3" />
+        </property>
+  
+     
+           <property name="updatedBy" type="string">
+            <column name="UPDATED_BY_USER_ID"  length="20"/>
+        </property>
+           <property name="updatedDate" type="java.sql.Timestamp">
+            <column name="UPDATED_DATE"  />
+        </property>
+       
+           <property name="processflowid" type="string">
+            <column name="PROCESS_FLOW_ID" length="2" />
+        </property>
+       
+       
+       
+       
+          </class>
+               
+     
+</hibernate-mapping>
+
+
+
+

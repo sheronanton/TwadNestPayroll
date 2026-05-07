@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="hrm_pay_slip_groupwise_black_7th"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Portrait"
+		 pageWidth="595"
+		 pageHeight="842"
+		 columnWidth="595"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="java.kalyan.num.EnglishNumberToWords.convert" value="10" />
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+	<import value="java.kalyan.num.*" />
+
+	<parameter name="img" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="net_pay_word" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="year" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="month" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="month_words" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="pay_group" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="pay_sub" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="unit_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="office_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="SUBREPORT_DIR" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA["/../home/twad/TWAD WORKS/TWAD REPORTS/"]]></defaultValueExpression>
+	</parameter>
+	<queryString><![CDATA[SELECT Employee_Id as "EMPLOYEE_ID",
+  Pay_Bill_Sub_Group_Id,a.pay_process_id
+FROM
+  (SELECT pay_process_id
+  FROM hrm_pay_reg_bill_process_mst
+  WHERE ACCOUNTING_FOR_OFFICE_ID=$P{office_id}::int
+  AND bill_type_id              ='REG'
+  AND pay_process_year          =$P{year}::int
+  AND pay_process_month         =$P{month}::int
+  AND pay_bill_group_id         =$P{pay_group}
+  )a
+JOIN
+  (SELECT employee_id,
+    pay_process_id,
+    Pay_Bill_Sub_Group_Id
+  FROM hrm_pay_reg_bill_proc_inclsn c
+  WHERE Pay_Bill_Sub_Group_Id=$P{pay_sub}
+  AND employee_id NOT       IN
+    (SELECT Employee_Id
+    FROM Hrm_Pay_Reg_Bill_Proc_Exclsn d
+    WHERE d.PAY_PROCESS_ID=c.PAY_PROCESS_ID
+    )
+  )b
+ON b.PAY_PROCESS_ID=a.PAY_PROCESS_ID]]></queryString>
+
+	<field name="EMPLOYEE_ID" class="java.math.BigDecimal"/>
+	<field name="pay_bill_sub_group_id" class="java.lang.String"/>
+	<field name="pay_process_id" class="java.math.BigDecimal"/>
+
+
+		<group  name="employee" >
+			<groupExpression><![CDATA[$F{EMPLOYEE_ID}]]></groupExpression>
+			<groupHeader>
+			<band height="415"  isSplitAllowed="true" >
+				<subreport  isUsingCache="true">
+					<reportElement
+						x="0"
+						y="0"
+						width="595"
+						height="415"
+						key="subreport-1"
+						isPrintInFirstWholeBand="true"
+						printWhenGroupChanges="employee"/>
+					<subreportParameter  name="office_id">
+						<subreportParameterExpression><![CDATA[$P{office_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="img">
+						<subreportParameterExpression><![CDATA[$P{img}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="month">
+						<subreportParameterExpression><![CDATA[$P{month}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="year">
+						<subreportParameterExpression><![CDATA[$P{year}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="month_words">
+						<subreportParameterExpression><![CDATA[$P{month_words}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="pay_group">
+						<subreportParameterExpression><![CDATA[$P{pay_group}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="SUBREPORT_DIR">
+						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="net_pay_word">
+						<subreportParameterExpression><![CDATA[$P{net_pay_word}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="unit_id">
+						<subreportParameterExpression><![CDATA[$P{unit_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="pay_sub">
+						<subreportParameterExpression><![CDATA[$P{pay_sub}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="emp_id">
+						<subreportParameterExpression><![CDATA[$F{EMPLOYEE_ID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression  class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "hrm_pay_slip_black_grp_7th.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

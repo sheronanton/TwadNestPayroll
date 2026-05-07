@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!DOCTYPE hibernate-mapping PUBLIC
+	"-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+	"http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd">
+<hibernate-mapping>
+
+
+	<class name="com.nic.hrms.payroll.model.MstOfficesModel" table="COM_MST_OFFICES" >
+       
+    	<id name="office_id1" type="integer">
+			<column name="OFFICE_ID" />
+			<generator class="assigned" />
+		</id>
+            				
+        <property name="office_name" type="string">
+        	<column name="OFFICE_NAME" length="60"/>
+        </property>
+        
+        <property name="office_short_name" type="string">
+            <column name="OFFICE_SHORT_NAME" length="55"/>
+        </property>
+        
+        <property name="office_level_id" type="char">
+            <column name="OFFICE_LEVEL_ID"  length="2"/>
+        </property>
+		
+		 <property name="office_head_cadre_id" type="integer">
+        	<column name="OFFICE_HEAD_CADRE_ID" />
+        </property>
+        
+        <property name="office_address1" type="string">
+            <column name="OFFICE_ADDRESS1" length="50"/>
+        </property>
+        
+        <property name="office_address2" type="string">
+            <column name="OFFICE_ADDRESS2" length="50" />
+        </property>
+        
+        <property name="city_town_name" type="string">
+            <column name="CITY_TOWN_NAME" length="50" />
+        </property>
+        
+        <property name="office_pin_code" type="integer">
+        	<column name="OFFICE_PIN_CODE" />
+        </property>
+        
+         <property name="district_code" type="integer">
+        	<column name="DISTRICT_CODE" />
+        </property>
+        
+        <property name="office_std_code" type="string">
+            <column name="OFFICE_STD_CODE" length="6"/>
+        </property>
+        
+        
+        <property name="office_phone_no" type="string">
+            <column name="OFFICE_PHONE_NO" length="10"/>
+        </property>
+        
+      
+        
+          
+     
+	</class>
+		
+
+	
+</hibernate-mapping>

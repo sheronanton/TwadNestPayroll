@@ -1,0 +1,52 @@
+   body{
+                        margin: 0;
+                        padding: 0;
+                }
+            .arial {
+       font: 13px "Myriad Pro", "Helvetica", "Arial", "sans-serif";
+         background-color: rgb(181,195,246);
+           
+    }
+            
+ 
+  .ui-tabs-nav, .ui-tabs-panel {
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+        color: #000000;
+        background-color: rgb(247,247,247);
+  }
+  .ui-tabs-panel a {
+        color: #000000;
+        cursor: pointer;
+        outline: none;
+  }
+  .ui-tabs-nav {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 3px;
+  }
+  .ui-tabs-nav:after { /* clearing without presentational markup, IE gets extra treatment */
+    display: block;
+    clear: both;
+    content: " ";
+  }
+  .ui-tabs-nav li {
+    float: left;
+    margin: 0 0 0 2px;
+  }
+  .ui-tabs-nav a, .ui-tabs-nav a span {
+        color: #FFFFFF;
+    float: left; /* fixes dir=ltr problem and other quirks IE */
+    padding: 0 12px;
+  }
+  .ui-tabs-nav a {
+    margin: 5px 0 0; /* position: relative makes opacity fail for disabled tab in IE */
+    padding-left: 0;
+    background-position: 100% 0;
+    text-decoration: none;
+    white-space: nowrap; /* @ IE 6 */
+    outline: 0; /* @ Firefox, prevent dotted border after click */
+  }
+  .ui-tabs-nav a:link, .ui-tabs-nav a:visited {
+    color: white;
+  }

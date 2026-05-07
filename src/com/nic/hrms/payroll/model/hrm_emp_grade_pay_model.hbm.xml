@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+"http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd">
+<hibernate-mapping>
+<class name="com.nic.hrms.payroll.model.hrm_emp_grade_pay_dao" table="HRM_PAY_GRADEPAY_MST">
+
+	 <id name="gradepaycode" type="string" >
+	   <column name="GRADEPAY_CODE"  />
+	 </id>
+ 
+	 <property name ="gradepay" type="integer">
+	   <column name="GRADEPAY"  ></column>
+	 </property>
+	 
+	<property name="payband_code" type="string">
+	   <column name="PAY_BAND_CODE" />
+	</property> 
+  
+     <property name="list_no" type="integer">
+       <column name="LIST_ORDER_NO" length="4" />
+     </property>
+             
+     
+
+
+</class>
+
+
+
+</hibernate-mapping>

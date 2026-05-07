@@ -1,0 +1,2196 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="GPF_Transaction_Status"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="883"
+		 pageHeight="595"
+		 columnWidth="823"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="20"
+		 bottomMargin="20"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="month_year" isForPrompting="true" class="java.lang.String"/>
+	<queryString><![CDATA[Select Distinct U.Accounting_Unit_Id,Accounting_Unit_Name,coalesce(Sub_Amount+Arr_Amount,0) As Sub_Asperform,coalesce(Sub_Trial,0)As Sub_Trial ,coalesce(Sub_Adj,0)As Sub_Adj,coalesce(Sub_Exclsn,0) As Sub_Exclsn,coalesce(Sub_Inclsn,0)As Sub_Inclsn,
+ coalesce(Ref_Amount,0)As Ref_Amount_Asperform,coalesce(Ref_Trial,0)As Ref_Trial,coalesce(Ref_Adj,0)As Ref_Adj,coalesce(Ref_Exclsn,0)As Ref_Exclsn,coalesce(Ref_Inclsn,0) As Ref_Inclsn,
+ coalesce(Withdrwal_Amount,0)As Withdrwal_Amount_Asperform,coalesce(Withdrawal_Trial,0)As Withdrawal_Trial,coalesce(Withdrawal_Adj,0)As Withdrawal_Adj,coalesce(With_Da_Debit,0) As With_Da_Debit,coalesce(Withdrawal_Exclsn,0) As Withdrawal_Exclsn,coalesce(Withdrawal_Inclsn,0) As Withdrawal_Inclsn,
+coalesce(Cr_Impreg,0)As Cr_Impreg_Asperform, coalesce(Impreg_Credit_Trial,0)As Impreg_Credit_Trial,coalesce(Impreg_Credit_Adj,0)As Impreg_Credit_Adj,coalesce(Impreg_Credit_Exclsn,0) As Impreg_Credit_Exclsn,coalesce(Impreg_Credit_Inclsn,0) As Impreg_Credit_Inclsn, 
+coalesce(Db_Impreg,0)As Db_Impreg_Asperform, coalesce(Impreg_Debit_Trial,0)As Impreg_Debit_Trial,coalesce(Impreg_Debit_Adj,0)As Impreg_Debit_Adj,coalesce(Impreg_Debit_Exclsn,0) As Impreg_Debit_Exclsn,coalesce(Impreg_Debit_Inclsn,0) As Impreg_Debit_Inclsn, 
+coalesce(Cr_Imp2003,0)As Cr_Imp2003_Asperform,coalesce(Imp2003_Credit_Trial,0)As Imp2003_Credit_Trial,coalesce(Imp2003_Credit_Adj,0)As Imp2003_Credit_Adj,coalesce(Imp2003_Credit_Exclsn,0) as Imp2003_Credit_Exclsn,coalesce(Imp2003_Credit_Inclsn,0) as Imp2003_Credit_Inclsn, 
+coalesce(Db_Imp2003,0)As Db_Imp2003_Asperform,coalesce(Imp2003_Debit_Trial,0)As Imp2003_Debit_Trial, coalesce(Imp2003_Debit_Adj,0) As Imp2003_Debit_Adj,coalesce(Imp2003_Debit_Exclsn,0) as Imp2003_Debit_Exclsn,coalesce(Imp2003_Debit_Inclsn,0) as Imp2003_Debit_Inclsn,coalesce(Vali,'NO') As Status, 
+coalesce(A_Sub,0) As A_Sub,coalesce(Sub_Exclsn_Cr,0) As Sub_Exclsn_Cr,coalesce(Sub_Exclsn_Dr,0) As Sub_Exclsn_Dr,coalesce(Sub_Inclsn_Cr,0) As Sub_Inclsn_Cr,coalesce(Sub_Inclsn_Dr,0) As Sub_Inclsn_Dr, 
+coalesce(A_Ref,0) As A_Ref,coalesce(Ref_Exclsn_Cr,0) As Ref_Exclsn_Cr,coalesce(Ref_Exclsn_Dr,0) As Ref_Exclsn_Dr,coalesce(Ref_Inclsn_Cr,0) As Ref_Inclsn_Cr,coalesce(Ref_Inclsn_Dr,0) As Ref_Inclsn_Dr, 
+coalesce(A_Withdrawal,0) As A_Withdrawal,coalesce(Withdrawal_Exclsn_Cr,0) As Withdrawal_Exclsn_Cr,coalesce(Withdrawal_Exclsn_Dr,0) As Withdrawal_Exclsn_Dr,coalesce(Withdrawal_Inclsn_Cr,0) As Withdrawal_Inclsn_Cr,coalesce(Withdrawal_Inclsn_Dr,0) As Withdrawal_Inclsn_Dr, 
+coalesce(A_Impreg_Credit,0) As A_Impreg_Credit,coalesce(Impreg_Credit_Exclsn_Cr,0) As Impreg_Credit_Exclsn_Cr,coalesce(Impreg_Credit_Exclsn_Dr,0) As Impreg_Credit_Exclsn_Dr,coalesce(Impreg_Credit_Inclsn_Cr,0) As Impreg_Credit_Inclsn_Cr,coalesce(Impreg_Credit_Inclsn_Dr,0) As Impreg_Credit_Inclsn_Dr, 
+coalesce(A_Impreg_Debit,0) As A_Impreg_Debit,coalesce(Impreg_Debit_Exclsn_Cr,0) As Impreg_Debit_Exclsn_Cr,coalesce(Impreg_Debit_Exclsn_Dr,0) As Impreg_Debit_Exclsn_Dr,coalesce(Impreg_Debit_Inclsn_Cr,0) As Impreg_Debit_Inclsn_Cr,coalesce(Impreg_Debit_Inclsn_Dr,0) As Impreg_Debit_Inclsn_Dr, 
+coalesce(A_Imp2003_Credit,0) As A_Imp2003_Credit,coalesce(Imp2003_Credit_Exclsn_Cr,0) As Imp2003_Credit_Exclsn_Cr,coalesce(Imp2003_Credit_Exclsn_Dr,0) As Imp2003_Credit_Exclsn_Dr,coalesce(Imp2003_Credit_Inclsn_Cr,0) As Imp2003_Credit_Inclsn_Cr,coalesce(Imp2003_Credit_Inclsn_Dr,0) As Imp2003_Credit_Inclsn_Dr, 
+coalesce(A_Imp2003_Debit,0) As A_Imp2003_Debit,coalesce(Imp2003_Debit_Exclsn_Cr,0) as Imp2003_Debit_Exclsn_Cr,coalesce(Imp2003_Debit_Exclsn_Dr,0) as Imp2003_Debit_Exclsn_Dr,coalesce(Imp2003_Debit_Inclsn_Cr,0) as Imp2003_Debit_Inclsn_Cr,coalesce(Imp2003_Debit_Inclsn_Dr,0) as Imp2003_Debit_Inclsn_Dr 
+from(SELECT accounting_unit_id, accounting_unit_name FROM fas_mst_acct_units  WHERE accounting_unit_id 
+ Not In(5,    6,    999) And ACCOUNTING_UNIT_OFFICE_ID In 
+(select office_id from com_mst_offices where to_char(date_of_formation,'yyyy')<=SUBSTR('2009-2010',1,INSTR('2009-2010','-')-1) 
+ union  select office_id from com_mst_offices where to_char(date_of_formation,'yyyy')=SUBSTR('2009-2010',INSTR('2009-2010','-')+1)  and to_char(date_of_formation,'MM')<=3 
+ union  select office_id from com_mst_offices where  date_of_formation is   null)) U Left Outer Join 
+ (select accounting_Unit_Id, coalesce((CREDIT-DEBIT),0) as Sub_Trial,coalesce((EXCLSN_CR+EXCLSN_DR)+INCLSN_CR-INCLSN_DR,0) as Sub_Adj,(((CREDIT-DEBIT)-EXCLSN_CR)+EXCLSN_DR) as Sub_Exclsn,(INCLSN_CR-INCLSN_DR)as Sub_Inclsn,(CREDIT-DEBIT) as A_Sub,EXCLSN_CR as Sub_EXCLSN_CR,EXCLSN_DR as Sub_EXCLSN_DR,INCLSN_CR as Sub_INCLSN_CR,INCLSN_DR as Sub_INCLSN_DR from( 
+(Select Accounting_Unit_Id, coalesce(Total_Credit_As_Per_Tb,0) As Credit,coalesce(Total_Debit_As_Per_Tb,0) As Debit, 
+coalesce(Total_Exclsn_Cr,0) As Exclsn_Cr,coalesce(Total_Exclsn_Dr,0) As Exclsn_Dr,coalesce(Total_Inclsn_Cr,0) As Inclsn_Cr, 
+coalesce(Total_Inclsn_Dr,0) As Inclsn_Dr From Hrm_Gpf_Tb_With_Excl_Incl_View Where Cashbook_Year=2009 And Cashbook_Month=7 
+And Account_Head_Code In('390302'))) )T On U.Accounting_Unit_Id = T.Accounting_Unit_Id Left Outer Join 
+(select accounting_Unit_Id, (CREDIT-DEBIT) as Ref_Trial,(EXCLSN_CR+EXCLSN_DR)+INCLSN_CR-INCLSN_DR as Ref_Adj,(((CREDIT-DEBIT)-EXCLSN_CR)+EXCLSN_DR) as Ref_Exclsn,(INCLSN_CR-INCLSN_DR)as Ref_Inclsn,(CREDIT-DEBIT) as A_Ref,EXCLSN_CR as Ref_EXCLSN_CR,EXCLSN_DR as Ref_EXCLSN_DR,INCLSN_CR as Ref_INCLSN_CR,INCLSN_DR as Ref_INCLSN_DR  from( 
+(Select Accounting_Unit_Id, coalesce(Total_Credit_As_Per_Tb,0) As Credit,coalesce(Total_Debit_As_Per_Tb,0) As Debit, 
+coalesce(Total_Exclsn_Cr,0) As Exclsn_Cr,coalesce(Total_Exclsn_Dr,0) As Exclsn_Dr,coalesce(Total_Inclsn_Cr,0) As Inclsn_Cr, 
+coalesce(Total_Inclsn_Dr,0) As Inclsn_Dr From Hrm_Gpf_Tb_With_Excl_Incl_View Where Cashbook_Year=2009 And Cashbook_Month=7 
+And Account_Head_Code In('390303'))) )b On U.Accounting_Unit_Id = b.Accounting_Unit_Id Left Outer Join 
+(select accounting_Unit_Id, (DEBIT-CREDIT) as Withdrawal_Trial,(EXCLSN_CR-EXCLSN_DR)+INCLSN_CR+INCLSN_DR as Withdrawal_Adj,((DEBIT-CREDIT)+EXCLSN_CR-EXCLSN_DR) as Withdrawal_Exclsn,(INCLSN_CR+INCLSN_DR)as Withdrawal_Inclsn,(DEBIT-CREDIT) as A_Withdrawal,EXCLSN_CR as Withdrawal_EXCLSN_CR,EXCLSN_DR as Withdrawal_EXCLSN_DR,INCLSN_CR as Withdrawal_INCLSN_CR,INCLSN_DR as Withdrawal_INCLSN_DR  from( 
+(Select Accounting_Unit_Id, coalesce(Total_Credit_As_Per_Tb,0) As Credit,coalesce(Total_Debit_As_Per_Tb,0) As Debit, 
+coalesce(Total_Exclsn_Cr,0) As Exclsn_Cr,coalesce(Total_Exclsn_Dr,0) As Exclsn_Dr,coalesce(Total_Inclsn_Cr,0) As Inclsn_Cr, 
+coalesce(Total_Inclsn_Dr,0) As Inclsn_Dr From Hrm_Gpf_Tb_With_Excl_Incl_View Where Cashbook_Year=2009 And Cashbook_Month=7 
+And Account_Head_Code In('390305'))) )c On U.Accounting_Unit_Id = c.Accounting_Unit_Id Left Outer Join 
+(select accounting_Unit_Id, (CREDIT-DEBIT) as Impreg_Credit_Trial,(EXCLSN_CR+EXCLSN_DR)+INCLSN_CR-INCLSN_DR as Impreg_Credit_Adj,(((CREDIT-DEBIT)-EXCLSN_CR)+EXCLSN_DR) as Impreg_Credit_Exclsn,(INCLSN_CR-INCLSN_DR)as Impreg_Credit_Inclsn,(CREDIT-DEBIT) as A_Impreg_Credit,EXCLSN_CR as Impreg_Credit_EXCLSN_CR,EXCLSN_DR as Impreg_Credit_EXCLSN_DR,INCLSN_CR as Impreg_Credit_INCLSN_CR,INCLSN_DR as Impreg_Credit_INCLSN_DR  from( 
+(Select Accounting_Unit_Id, coalesce(Total_Credit_As_Per_Tb,0) As Credit,coalesce(Total_Debit_As_Per_Tb,0) As Debit, 
+coalesce(Total_Exclsn_Cr,0) As Exclsn_Cr,coalesce(Total_Exclsn_Dr,0) As Exclsn_Dr,coalesce(Total_Inclsn_Cr,0) As Inclsn_Cr, 
+coalesce(Total_Inclsn_Dr,0) As Inclsn_Dr From Hrm_Gpf_Tb_With_Excl_Incl_View Where Cashbook_Year=2009 And Cashbook_Month=7 
+And Account_Head_Code In('391002'))) )d On U.Accounting_Unit_Id = d.Accounting_Unit_Id Left Outer Join 
+ (select accounting_Unit_Id, (DEBIT-CREDIT) as Impreg_Debit_Trial,(EXCLSN_CR-EXCLSN_DR)+INCLSN_CR+INCLSN_DR as Impreg_Debit_Adj,((DEBIT-CREDIT)+EXCLSN_CR-EXCLSN_DR) as Impreg_Debit_Exclsn,(INCLSN_CR+INCLSN_DR)as Impreg_Debit_Inclsn,(DEBIT-CREDIT) as A_Impreg_Debit,EXCLSN_CR as Impreg_Debit_EXCLSN_CR,EXCLSN_DR as Impreg_Debit_EXCLSN_DR,INCLSN_CR as Impreg_Debit_INCLSN_CR,INCLSN_DR as Impreg_Debit_INCLSN_DR  from( 
+(Select Accounting_Unit_Id, coalesce(Total_Credit_As_Per_Tb,0) As Credit,coalesce(Total_Debit_As_Per_Tb,0) As Debit, 
+coalesce(Total_Exclsn_Cr,0) As Exclsn_Cr,coalesce(Total_Exclsn_Dr,0) As Exclsn_Dr,coalesce(Total_Inclsn_Cr,0) As Inclsn_Cr, 
+coalesce(Total_Inclsn_Dr,0) As Inclsn_Dr From Hrm_Gpf_Tb_With_Excl_Incl_View Where Cashbook_Year=2009 And Cashbook_Month=7 
+And Account_Head_Code In('391003'))) )e On U.Accounting_Unit_Id = e.Accounting_Unit_Id Left Outer Join 
+(select accounting_Unit_Id, (CREDIT-DEBIT) as Imp2003_Credit_Trial,(EXCLSN_CR+EXCLSN_DR)+INCLSN_CR-INCLSN_DR as Imp2003_Credit_Adj,(((CREDIT-DEBIT)-EXCLSN_CR)+EXCLSN_DR) as Imp2003_Credit_Exclsn,(INCLSN_CR-INCLSN_DR)as Imp2003_Credit_Inclsn,(CREDIT-DEBIT) as A_Imp2003_Credit,EXCLSN_CR as Imp2003_Credit_EXCLSN_CR,EXCLSN_DR as Imp2003_Credit_EXCLSN_DR,INCLSN_CR as Imp2003_Credit_INCLSN_CR,INCLSN_DR as Imp2003_Credit_INCLSN_DR  from( 
+(Select Accounting_Unit_Id, coalesce(Total_Credit_As_Per_Tb,0) As Credit,coalesce(Total_Debit_As_Per_Tb,0) As Debit, 
+coalesce(Total_Exclsn_Cr,0) As Exclsn_Cr,coalesce(Total_Exclsn_Dr,0) As Exclsn_Dr,coalesce(Total_Inclsn_Cr,0) As Inclsn_Cr, 
+coalesce(Total_Inclsn_Dr,0) As Inclsn_Dr From Hrm_Gpf_Tb_With_Excl_Incl_View Where Cashbook_Year=2009 And Cashbook_Month=7 
+And Account_Head_Code In('391302'))) )f On U.Accounting_Unit_Id = f.Accounting_Unit_Id Left Outer Join 
+(select accounting_Unit_Id, (DEBIT-CREDIT) as Imp2003_Debit_Trial,(EXCLSN_CR-EXCLSN_DR)+INCLSN_CR+INCLSN_DR as Imp2003_Debit_Adj,((DEBIT-CREDIT)+EXCLSN_CR-EXCLSN_DR) as Imp2003_Debit_Exclsn,(INCLSN_CR+INCLSN_DR)as Imp2003_Debit_Inclsn,(DEBIT-CREDIT) as A_Imp2003_Debit,EXCLSN_CR as Imp2003_Debit_EXCLSN_CR,EXCLSN_DR as Imp2003_Debit_EXCLSN_DR,INCLSN_CR as Imp2003_Debit_INCLSN_CR,INCLSN_DR as Imp2003_Debit_INCLSN_DR  from( 
+(Select Accounting_Unit_Id, coalesce(Total_Credit_As_Per_Tb,0) As Credit,coalesce(Total_Debit_As_Per_Tb,0) As Debit, coalesce(Total_Exclsn_Cr,0) As Exclsn_Cr,coalesce(Total_Exclsn_Dr,0) As Exclsn_Dr,coalesce(Total_Inclsn_Cr,0) As Inclsn_Cr, 
+coalesce(Total_Inclsn_Dr,0) As Inclsn_Dr From Hrm_Gpf_Tb_With_Excl_Incl_View Where Cashbook_Year=2009 And Cashbook_Month=7 
+And Account_Head_Code In('391303'))) )g On U.Accounting_Unit_Id = g.Accounting_Unit_Id Left Outer Join 
+( Select Accounting_Unit_Id,Decode(Current_Month_Debit,Null,0,Current_Month_Debit)as with_DA_Debit From Fas_Trial_Balance Where Cashbook_Year=2009 
+ And Cashbook_Month=7 And Account_Head_Code In('391503') )Deb On U.Accounting_Unit_Id = Deb.Accounting_Unit_Id 
+Left Outer Join (Select Accounting_Unit_Id, Decode(Sum(Sub_Amount),Null,0,Sum(Sub_Amount)) As Sub_Amount,decode(sum(arr_amount),null,0,sum(arr_amount)) As Arr_Amount, 
+Decode(Sum(Ref_Amount),Null,0,Sum(Ref_Amount)) AS ref_amount 
+From Hrm_Gpf_Subscriptionnew_temp  Where Ac_Month = 7 And PROCESS_FLOW_ID='FR' And Ac_Year = 2009 Group By Accounting_Unit_Id ) Ss On U.Accounting_Unit_Id = Ss.Accounting_Unit_Id 
+LEFT OUTER JOIN (SELECT acc_unit_id, SUM(withdrwal_amount) AS withdrwal_amount FROM hrm_gpf_withdrawalnew WHERE ac_month = 7 AND ac_year = 2009 
+GROUP BY acc_unit_id) W On U.Accounting_Unit_Id = W.Acc_Unit_Id 
+LEFT OUTER JOIN (SELECT accounting_unit_id, SUM(impound_amount) AS cr_impreg FROM hrm_gpf_impound_disbnew WHERE ac_month = 7 AND ac_year = 2009 
+AND impound_type = 'ImpReg' AND type_trans = 'CR' GROUP BY accounting_unit_id) 
+D1 On U.Accounting_Unit_Id = D1.Accounting_Unit_Id 
+LEFT OUTER JOIN (SELECT accounting_unit_id, SUM(impound_amount) AS db_impreg FROM hrm_gpf_impound_disbnew WHERE ac_month = 7 AND ac_year = 2009 
+AND impound_type = 'ImpReg' And Type_Trans = 'DB' GROUP BY accounting_unit_id) 
+D2 On U.Accounting_Unit_Id = D2.Accounting_Unit_Id 
+Left Outer Join (Select Accounting_Unit_Id, Sum(Impound_Amount) As Cr_Imp2003 From Hrm_Gpf_Impound_Disbnew Where Ac_Month = 7 And Ac_Year = 2009 
+And Impound_Type = 'Imp2003' And Type_Trans = 'CR' Group By Accounting_Unit_Id) 
+D3 On U.Accounting_Unit_Id = D3.Accounting_Unit_Id 
+Left Outer Join (Select Accounting_Unit_Id, Sum(Impound_Amount) As Db_Imp2003 From Hrm_Gpf_Impound_Disbnew Where Ac_Month = 7 And Ac_Year = 2009 
+AND impound_type = 'Imp2003' AND type_trans = 'DB' Group By Accounting_Unit_Id) 
+D4 On U.Accounting_Unit_Id = D4.Accounting_Unit_Id 
+Left Outer Join (Select Accounting_Unit_Id,decode(Validation,'N','NO','Y','YES') As Vali From Hrm_Gpf_Data_Validate Where Ac_Year=2009 And Ac_Month=7) 
+Stat On U.Accounting_Unit_Id = Stat.Accounting_Unit_Id Order By U.Accounting_Unit_Id 
+]]></queryString>
+
+	<field name="ACCOUNTING_UNIT_ID" class="java.math.BigDecimal"/>
+	<field name="ACCOUNTING_UNIT_NAME" class="java.lang.String"/>
+	<field name="SUB_ASPERFORM" class="java.math.BigDecimal"/>
+	<field name="SUB_TRIAL" class="java.math.BigDecimal"/>
+	<field name="SUB_ADJ" class="java.math.BigDecimal"/>
+	<field name="SUB_EXCLSN" class="java.math.BigDecimal"/>
+	<field name="SUB_INCLSN" class="java.math.BigDecimal"/>
+	<field name="REF_AMOUNT_ASPERFORM" class="java.math.BigDecimal"/>
+	<field name="REF_TRIAL" class="java.math.BigDecimal"/>
+	<field name="REF_ADJ" class="java.math.BigDecimal"/>
+	<field name="REF_EXCLSN" class="java.math.BigDecimal"/>
+	<field name="REF_INCLSN" class="java.math.BigDecimal"/>
+	<field name="WITHDRWAL_AMOUNT_ASPERFORM" class="java.math.BigDecimal"/>
+	<field name="WITHDRAWAL_TRIAL" class="java.math.BigDecimal"/>
+	<field name="WITHDRAWAL_ADJ" class="java.math.BigDecimal"/>
+	<field name="WITH_DA_DEBIT" class="java.math.BigDecimal"/>
+	<field name="WITHDRAWAL_EXCLSN" class="java.math.BigDecimal"/>
+	<field name="WITHDRAWAL_INCLSN" class="java.math.BigDecimal"/>
+	<field name="CR_IMPREG_ASPERFORM" class="java.math.BigDecimal"/>
+	<field name="IMPREG_CREDIT_TRIAL" class="java.math.BigDecimal"/>
+	<field name="IMPREG_CREDIT_ADJ" class="java.math.BigDecimal"/>
+	<field name="IMPREG_CREDIT_EXCLSN" class="java.math.BigDecimal"/>
+	<field name="IMPREG_CREDIT_INCLSN" class="java.math.BigDecimal"/>
+	<field name="DB_IMPREG_ASPERFORM" class="java.math.BigDecimal"/>
+	<field name="IMPREG_DEBIT_TRIAL" class="java.math.BigDecimal"/>
+	<field name="IMPREG_DEBIT_ADJ" class="java.math.BigDecimal"/>
+	<field name="IMPREG_DEBIT_EXCLSN" class="java.math.BigDecimal"/>
+	<field name="IMPREG_DEBIT_INCLSN" class="java.math.BigDecimal"/>
+	<field name="CR_IMP2003_ASPERFORM" class="java.math.BigDecimal"/>
+	<field name="IMP2003_CREDIT_TRIAL" class="java.math.BigDecimal"/>
+	<field name="IMP2003_CREDIT_ADJ" class="java.math.BigDecimal"/>
+	<field name="IMP2003_CREDIT_EXCLSN" class="java.math.BigDecimal"/>
+	<field name="IMP2003_CREDIT_INCLSN" class="java.math.BigDecimal"/>
+	<field name="DB_IMP2003_ASPERFORM" class="java.math.BigDecimal"/>
+	<field name="IMP2003_DEBIT_TRIAL" class="java.math.BigDecimal"/>
+	<field name="IMP2003_DEBIT_ADJ" class="java.math.BigDecimal"/>
+	<field name="IMP2003_DEBIT_EXCLSN" class="java.math.BigDecimal"/>
+	<field name="IMP2003_DEBIT_INCLSN" class="java.math.BigDecimal"/>
+	<field name="STATUS" class="java.lang.String"/>
+	<field name="A_SUB" class="java.math.BigDecimal"/>
+	<field name="SUB_EXCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="SUB_EXCLSN_DR" class="java.math.BigDecimal"/>
+	<field name="SUB_INCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="SUB_INCLSN_DR" class="java.math.BigDecimal"/>
+	<field name="A_REF" class="java.math.BigDecimal"/>
+	<field name="REF_EXCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="REF_EXCLSN_DR" class="java.math.BigDecimal"/>
+	<field name="REF_INCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="REF_INCLSN_DR" class="java.math.BigDecimal"/>
+	<field name="A_WITHDRAWAL" class="java.math.BigDecimal"/>
+	<field name="WITHDRAWAL_EXCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="WITHDRAWAL_EXCLSN_DR" class="java.math.BigDecimal"/>
+	<field name="WITHDRAWAL_INCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="WITHDRAWAL_INCLSN_DR" class="java.math.BigDecimal"/>
+	<field name="A_IMPREG_CREDIT" class="java.math.BigDecimal"/>
+	<field name="IMPREG_CREDIT_EXCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="IMPREG_CREDIT_EXCLSN_DR" class="java.math.BigDecimal"/>
+	<field name="IMPREG_CREDIT_INCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="IMPREG_CREDIT_INCLSN_DR" class="java.math.BigDecimal"/>
+	<field name="A_IMPREG_DEBIT" class="java.math.BigDecimal"/>
+	<field name="IMPREG_DEBIT_EXCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="IMPREG_DEBIT_EXCLSN_DR" class="java.math.BigDecimal"/>
+	<field name="IMPREG_DEBIT_INCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="IMPREG_DEBIT_INCLSN_DR" class="java.math.BigDecimal"/>
+	<field name="A_IMP2003_CREDIT" class="java.math.BigDecimal"/>
+	<field name="IMP2003_CREDIT_EXCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="IMP2003_CREDIT_EXCLSN_DR" class="java.math.BigDecimal"/>
+	<field name="IMP2003_CREDIT_INCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="IMP2003_CREDIT_INCLSN_DR" class="java.math.BigDecimal"/>
+	<field name="A_IMP2003_DEBIT" class="java.math.BigDecimal"/>
+	<field name="IMP2003_DEBIT_EXCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="IMP2003_DEBIT_EXCLSN_DR" class="java.math.BigDecimal"/>
+	<field name="IMP2003_DEBIT_INCLSN_CR" class="java.math.BigDecimal"/>
+	<field name="IMP2003_DEBIT_INCLSN_DR" class="java.math.BigDecimal"/>
+
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="53"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="0"
+						y="2"
+						width="822"
+						height="25"
+						forecolor="#FFFFFF"
+						backcolor="#003399"
+						key="staticText-1"/>
+					<box>					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica-Bold" size="14" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Tamil Nadu Water Supply and Drainage Board]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="0"
+						y="26"
+						width="822"
+						height="25"
+						forecolor="#FFFFFF"
+						backcolor="#003399"
+						key="staticText-23"/>
+					<box>					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Left">
+						<font pdfFontName="Helvetica-Bold" size="14" isBold="true"/>
+					</textElement>
+				<text><![CDATA[]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="216"
+						y="27"
+						width="396"
+						height="17"
+						forecolor="#FFFFFF"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Top">
+						<font pdfFontName="Helvetica-Bold" size="14" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{month_year}]]></textFieldExpression>
+				</textField>
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="54"  isSplitAllowed="true" >
+				<rectangle>
+					<reportElement
+						mode="Opaque"
+						x="0"
+						y="7"
+						width="822"
+						height="46"
+						forecolor="#000000"
+						backcolor="#747272"
+						key="rectangle"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.0" lineStyle="Solid"/>
+</graphicElement>
+				</rectangle>
+				<staticText>
+					<reportElement
+						x="0"
+						y="7"
+						width="24"
+						height="46"
+						forecolor="#FFFFFF"
+						key="staticText"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="5" isBold="true"/>
+					</textElement>
+				<text><![CDATA[ACC     UNIT ID]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="24"
+						y="7"
+						width="68"
+						height="46"
+						forecolor="#FFFFFF"
+						key="staticText"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="5" isBold="true"/>
+					</textElement>
+				<text><![CDATA[   ACCOUNTING UNIT NAME]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="92"
+						y="7"
+						width="99"
+						height="31"
+						forecolor="#FFFFFF"
+						key="staticText"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="5" isBold="true"/>
+					</textElement>
+				<text><![CDATA[SUBSCRIPTION AMOUNT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="191"
+						y="7"
+						width="96"
+						height="31"
+						forecolor="#FFFFFF"
+						key="staticText"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="5" isBold="true"/>
+					</textElement>
+				<text><![CDATA[REFUND AMOUNT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="792"
+						y="7"
+						width="31"
+						height="46"
+						forecolor="#FFFFFF"
+						key="staticText"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="5" isBold="true"/>
+					</textElement>
+				<text><![CDATA[VALIDATED STATUS]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="92"
+						y="38"
+						width="31"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-2"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[As Per Form]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="123"
+						y="38"
+						width="37"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-3"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Trial Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="287"
+						y="7"
+						width="126"
+						height="31"
+						forecolor="#FFFFFF"
+						key="staticText-6"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="5" isBold="true"/>
+					</textElement>
+				<text><![CDATA[WITHDRAWAL AMOUNT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="412"
+						y="22"
+						width="94"
+						height="16"
+						forecolor="#FFFFFF"
+						key="staticText-9"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[CR]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="506"
+						y="22"
+						width="93"
+						height="16"
+						forecolor="#FFFFFF"
+						key="staticText-12"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[DB]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="598"
+						y="22"
+						width="94"
+						height="16"
+						forecolor="#FFFFFF"
+						key="staticText-19"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[CR]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="692"
+						y="22"
+						width="100"
+						height="16"
+						forecolor="#FFFFFF"
+						key="staticText-20"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[DB]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="412"
+						y="7"
+						width="187"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-21"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="5" isBold="true"/>
+					</textElement>
+				<text><![CDATA[IMPOUND REGULAR]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="599"
+						y="7"
+						width="193"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-22"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="5" isBold="true"/>
+					</textElement>
+				<text><![CDATA[IMPOUND 2003]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="160"
+						y="38"
+						width="31"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-24"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Difference]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="258"
+						y="38"
+						width="29"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-25"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Difference]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="222"
+						y="38"
+						width="36"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-26"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Trial Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="191"
+						y="38"
+						width="31"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-27"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[As Per Form]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="384"
+						y="38"
+						width="28"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-28"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Difference]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="350"
+						y="38"
+						width="34"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-29"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Trial Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="286"
+						y="38"
+						width="31"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-30"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[As Per Form]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="477"
+						y="38"
+						width="29"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-31"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Difference]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="443"
+						y="38"
+						width="34"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-32"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Trial Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="412"
+						y="38"
+						width="32"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-33"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[As Per Form]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="570"
+						y="38"
+						width="29"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-34"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Difference]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="537"
+						y="38"
+						width="34"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-35"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Trial Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="506"
+						y="38"
+						width="31"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-36"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[As Per Form]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="663"
+						y="38"
+						width="29"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-37"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Difference]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="629"
+						y="38"
+						width="34"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-38"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Trial Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="598"
+						y="38"
+						width="31"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-39"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[As Per Form]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="691"
+						y="38"
+						width="36"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-40"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[As Per Form]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="726"
+						y="38"
+						width="35"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-41"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Trial Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="760"
+						y="38"
+						width="32"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-42"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Difference]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="317"
+						y="38"
+						width="34"
+						height="15"
+						forecolor="#FFFFFF"
+						key="staticText-50"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[1% DA Debit]]></text>
+				</staticText>
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="50"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="5"
+						width="23"
+						height="43"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{ACCOUNTING_UNIT_ID}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="24"
+						y="5"
+						width="67"
+						height="43"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{ACCOUNTING_UNIT_NAME}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="92"
+						y="5"
+						width="32"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{SUB_ASPERFORM}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="123"
+						y="5"
+						width="37"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{SUB_TRIAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="191"
+						y="5"
+						width="30"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REF_AMOUNT_ASPERFORM}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="221"
+						y="5"
+						width="37"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REF_TRIAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="286"
+						y="5"
+						width="31"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{WITHDRWAL_AMOUNT_ASPERFORM}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="349"
+						y="5"
+						width="34"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{WITHDRAWAL_TRIAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="412"
+						y="5"
+						width="31"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CR_IMPREG_ASPERFORM}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="442"
+						y="5"
+						width="34"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMPREG_CREDIT_TRIAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="505"
+						y="5"
+						width="32"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{DB_IMPREG_ASPERFORM}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="537"
+						y="5"
+						width="33"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMPREG_DEBIT_TRIAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="599"
+						y="5"
+						width="30"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CR_IMP2003_ASPERFORM}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="629"
+						y="5"
+						width="34"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP2003_CREDIT_TRIAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="692"
+						y="5"
+						width="34"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{DB_IMP2003_ASPERFORM}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="726"
+						y="5"
+						width="36"
+						height="17"
+						forecolor="#000000"
+						key="textField"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP2003_DEBIT_TRIAL}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="48"
+						width="823"
+						height="2"
+						key="line-1"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="160"
+						y="5"
+						width="31"
+						height="17"
+						forecolor="#000000"
+						key="textField-1"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer( ($F{SUB_ASPERFORM}.intValue())-(($F{SUB_TRIAL}.intValue()-(($F{SUB_EXCLSN_CR}.intValue()) -($F{SUB_EXCLSN_DR}.intValue()) ))+(($F{SUB_INCLSN_CR}.intValue()) -($F{SUB_INCLSN_DR}.intValue()) )) )
+
+]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="258"
+						y="5"
+						width="28"
+						height="17"
+						forecolor="#000000"
+						key="textField-2"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer( ($F{REF_AMOUNT_ASPERFORM}.intValue())-(($F{REF_TRIAL}.intValue()-(($F{REF_EXCLSN_CR}.intValue()) -($F{REF_EXCLSN_DR}.intValue()) ))+(($F{REF_INCLSN_CR}.intValue()) -($F{REF_INCLSN_DR}.intValue()) )) )
+
+]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="383"
+						y="5"
+						width="29"
+						height="17"
+						forecolor="#000000"
+						key="textField-3"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer( ($F{WITHDRWAL_AMOUNT_ASPERFORM}.intValue())-(($F{WITHDRAWAL_TRIAL}.intValue()+(($F{WITHDRAWAL_EXCLSN_CR}.intValue()) -($F{WITHDRAWAL_EXCLSN_DR}.intValue()) ))-(($F{WITHDRAWAL_INCLSN_CR}.intValue()) -($F{WITHDRAWAL_INCLSN_DR}.intValue()) )+($F{WITH_DA_DEBIT}.intValue())) )
+
+]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="476"
+						y="5"
+						width="29"
+						height="17"
+						forecolor="#000000"
+						key="textField-4"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer( ($F{CR_IMPREG_ASPERFORM}.intValue())-(($F{IMPREG_CREDIT_TRIAL}.intValue()-(($F{IMPREG_CREDIT_EXCLSN_CR}.intValue()) -($F{IMPREG_CREDIT_EXCLSN_DR}.intValue()) ))+(($F{IMPREG_CREDIT_INCLSN_CR}.intValue()) -($F{IMPREG_CREDIT_INCLSN_DR}.intValue()) )) )
+
+]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="570"
+						y="5"
+						width="29"
+						height="17"
+						forecolor="#000000"
+						key="textField-5"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer( ($F{DB_IMPREG_ASPERFORM}.intValue())-(($F{IMPREG_DEBIT_TRIAL}.intValue()+(($F{IMPREG_DEBIT_EXCLSN_CR}.intValue()) -($F{IMPREG_DEBIT_EXCLSN_DR}.intValue()) ))-(($F{IMPREG_DEBIT_INCLSN_CR}.intValue()) -($F{IMPREG_DEBIT_INCLSN_DR}.intValue()) )) )]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="663"
+						y="5"
+						width="29"
+						height="17"
+						forecolor="#000000"
+						key="textField-6"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer( ($F{CR_IMP2003_ASPERFORM}.intValue())-(($F{IMP2003_CREDIT_TRIAL}.intValue()-(($F{IMP2003_CREDIT_EXCLSN_CR}.intValue()) -($F{IMP2003_CREDIT_EXCLSN_DR}.intValue()) ))+(($F{IMP2003_CREDIT_INCLSN_CR}.intValue()) -($F{IMP2003_CREDIT_INCLSN_DR}.intValue()) )) )]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="761"
+						y="5"
+						width="28"
+						height="17"
+						forecolor="#000000"
+						key="textField-7"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer( ($F{DB_IMP2003_ASPERFORM}.intValue())-(($F{IMP2003_DEBIT_TRIAL}.intValue()+(($F{IMP2003_DEBIT_EXCLSN_CR}.intValue()) -($F{IMP2003_DEBIT_EXCLSN_DR}.intValue()) ))-(($F{IMP2003_DEBIT_INCLSN_CR}.intValue()) -($F{IMP2003_DEBIT_INCLSN_DR}.intValue()) )) )]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="123"
+						y="40"
+						width="37"
+						height="8"
+						forecolor="#09197F"
+						key="textField-8"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(($F{SUB_TRIAL}.intValue()-(($F{SUB_EXCLSN_CR}.intValue()) -($F{SUB_EXCLSN_DR}.intValue()) ))+(($F{SUB_INCLSN_CR}.intValue()) -($F{SUB_INCLSN_DR}.intValue()) ))]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="316"
+						y="5"
+						width="34"
+						height="17"
+						forecolor="#000000"
+						key="textField-15"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{WITH_DA_DEBIT}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="92"
+						y="22"
+						width="699"
+						height="0"
+						key="line-2"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="123"
+						y="32"
+						width="37"
+						height="8"
+						forecolor="#C31B1B"
+						key="textField-16"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{SUB_INCLSN_CR}.intValue()) -($F{SUB_INCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="123"
+						y="22"
+						width="37"
+						height="10"
+						forecolor="#148622"
+						key="textField-17"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{SUB_EXCLSN_CR}.intValue()) -($F{SUB_EXCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="92"
+						y="22"
+						width="31"
+						height="10"
+						forecolor="#148622"
+						key="staticText-58"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Exclusion ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="92"
+						y="32"
+						width="31"
+						height="8"
+						forecolor="#C31B1B"
+						key="staticText-59"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Inclusion]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="92"
+						y="40"
+						width="31"
+						height="8"
+						forecolor="#09197F"
+						key="staticText-60"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Net TB]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="222"
+						y="40"
+						width="36"
+						height="8"
+						forecolor="#09197F"
+						key="textField-21"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(($F{REF_TRIAL}.intValue()-(($F{REF_EXCLSN_CR}.intValue()) -($F{REF_EXCLSN_DR}.intValue()) ))+(($F{REF_INCLSN_CR}.intValue()) -($F{REF_INCLSN_DR}.intValue()) ))]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="222"
+						y="32"
+						width="36"
+						height="8"
+						forecolor="#C31B1B"
+						key="textField-22"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{REF_INCLSN_CR}.intValue()) -($F{REF_INCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="222"
+						y="22"
+						width="36"
+						height="10"
+						forecolor="#148622"
+						key="textField-23"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{REF_EXCLSN_CR}.intValue()) -($F{REF_EXCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="190"
+						y="22"
+						width="32"
+						height="10"
+						forecolor="#148622"
+						key="staticText-61"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Exclusion]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="190"
+						y="32"
+						width="32"
+						height="8"
+						forecolor="#C31B1B"
+						key="staticText-62"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Inclusion]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="190"
+						y="40"
+						width="32"
+						height="8"
+						forecolor="#09197F"
+						key="staticText-63"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Net TB]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="350"
+						y="40"
+						width="32"
+						height="8"
+						forecolor="#09197F"
+						key="textField-24"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(($F{WITHDRAWAL_TRIAL}.intValue()+(($F{WITHDRAWAL_EXCLSN_CR}.intValue()) -($F{WITHDRAWAL_EXCLSN_DR}.intValue()) ))-(($F{WITHDRAWAL_INCLSN_CR}.intValue()) -($F{WITHDRAWAL_INCLSN_DR}.intValue()) )+($F{WITH_DA_DEBIT}.intValue()))]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="350"
+						y="32"
+						width="32"
+						height="8"
+						forecolor="#C31B1B"
+						key="textField-25"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{WITHDRAWAL_INCLSN_CR}.intValue()) -($F{WITHDRAWAL_INCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="350"
+						y="22"
+						width="32"
+						height="10"
+						forecolor="#148622"
+						key="textField-26"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{REF_EXCLSN_CR}.intValue()) -($F{REF_EXCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="317"
+						y="22"
+						width="33"
+						height="10"
+						forecolor="#148622"
+						key="staticText-64"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Exclusion]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="317"
+						y="32"
+						width="33"
+						height="8"
+						forecolor="#C31B1B"
+						key="staticText-65"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Inclusion]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="317"
+						y="40"
+						width="33"
+						height="8"
+						forecolor="#09197F"
+						key="staticText-66"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Net TB]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="443"
+						y="40"
+						width="34"
+						height="8"
+						forecolor="#09197F"
+						key="textField-27"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(($F{IMPREG_CREDIT_TRIAL}.intValue()-(($F{IMPREG_CREDIT_EXCLSN_CR}.intValue()) -($F{IMPREG_CREDIT_EXCLSN_DR}.intValue()) ))+(($F{IMPREG_CREDIT_INCLSN_CR}.intValue()) -($F{IMPREG_CREDIT_INCLSN_DR}.intValue()) ))]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="443"
+						y="32"
+						width="34"
+						height="8"
+						forecolor="#C31B1B"
+						key="textField-28"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{IMPREG_CREDIT_INCLSN_CR}.intValue()) -($F{IMPREG_CREDIT_INCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="443"
+						y="22"
+						width="34"
+						height="10"
+						forecolor="#148622"
+						key="textField-29"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{IMPREG_CREDIT_EXCLSN_CR}.intValue()) -($F{IMPREG_CREDIT_EXCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="411"
+						y="22"
+						width="32"
+						height="10"
+						forecolor="#148622"
+						key="staticText-67"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Exclusion]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="411"
+						y="32"
+						width="32"
+						height="8"
+						forecolor="#C31B1B"
+						key="staticText-68"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Inclusion]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="411"
+						y="40"
+						width="32"
+						height="8"
+						forecolor="#09197F"
+						key="staticText-69"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Net TB]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="537"
+						y="40"
+						width="34"
+						height="8"
+						forecolor="#09197F"
+						key="textField-30"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(($F{IMPREG_DEBIT_TRIAL}.intValue()+(($F{IMPREG_DEBIT_EXCLSN_CR}.intValue()) -($F{IMPREG_DEBIT_EXCLSN_DR}.intValue()) ))-(($F{IMPREG_DEBIT_INCLSN_CR}.intValue()) -($F{IMPREG_DEBIT_INCLSN_DR}.intValue()) ))]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="537"
+						y="32"
+						width="34"
+						height="8"
+						forecolor="#C31B1B"
+						key="textField-31"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{IMPREG_DEBIT_INCLSN_CR}.intValue()) -($F{IMPREG_DEBIT_INCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="537"
+						y="22"
+						width="34"
+						height="10"
+						forecolor="#148622"
+						key="textField-32"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{IMPREG_DEBIT_EXCLSN_CR}.intValue()) -($F{IMPREG_DEBIT_EXCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="505"
+						y="22"
+						width="31"
+						height="10"
+						forecolor="#148622"
+						key="staticText-70"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Exclusion]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="505"
+						y="32"
+						width="32"
+						height="8"
+						forecolor="#C31B1B"
+						key="staticText-71"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Inclusion]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="505"
+						y="40"
+						width="31"
+						height="8"
+						forecolor="#09197F"
+						key="staticText-72"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Net TB]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="725"
+						y="40"
+						width="35"
+						height="8"
+						forecolor="#09197F"
+						key="textField-33"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(($F{IMP2003_DEBIT_TRIAL}.intValue()+(($F{IMP2003_DEBIT_EXCLSN_CR}.intValue()) -($F{IMP2003_DEBIT_EXCLSN_DR}.intValue()) ))-(($F{IMP2003_DEBIT_INCLSN_CR}.intValue()) -($F{IMP2003_DEBIT_INCLSN_DR}.intValue()) ))]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="725"
+						y="32"
+						width="35"
+						height="8"
+						forecolor="#C31B1B"
+						key="textField-34"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{IMP2003_DEBIT_INCLSN_CR}.intValue()) -($F{IMP2003_DEBIT_INCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="725"
+						y="22"
+						width="35"
+						height="10"
+						forecolor="#148622"
+						key="textField-35"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{IMP2003_DEBIT_EXCLSN_CR}.intValue()) -($F{IMP2003_DEBIT_EXCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="692"
+						y="22"
+						width="34"
+						height="10"
+						forecolor="#148622"
+						key="staticText-73"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Exclusion]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="692"
+						y="32"
+						width="33"
+						height="8"
+						forecolor="#C31B1B"
+						key="staticText-74"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Inclusion]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="692"
+						y="40"
+						width="33"
+						height="8"
+						forecolor="#09197F"
+						key="staticText-75"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Net TB]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="629"
+						y="40"
+						width="34"
+						height="8"
+						forecolor="#09197F"
+						key="textField-36"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(($F{IMP2003_CREDIT_TRIAL}.intValue()-(($F{IMP2003_CREDIT_EXCLSN_CR}.intValue()) -($F{IMP2003_CREDIT_EXCLSN_DR}.intValue()) ))+(($F{IMP2003_CREDIT_INCLSN_CR}.intValue()) -($F{IMP2003_CREDIT_INCLSN_DR}.intValue()) ))]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="629"
+						y="32"
+						width="34"
+						height="8"
+						forecolor="#C31B1B"
+						key="textField-37"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{REF_INCLSN_CR}.intValue()) -($F{REF_INCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="629"
+						y="22"
+						width="34"
+						height="10"
+						forecolor="#148622"
+						key="textField-38"/>
+					<box>					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Bottom">
+						<font size="5" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(  ($F{IMP2003_CREDIT_EXCLSN_CR}.intValue()) -($F{IMP2003_CREDIT_EXCLSN_DR}.intValue()) )]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="597"
+						y="22"
+						width="32"
+						height="10"
+						forecolor="#148622"
+						key="staticText-76"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Exclusion]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="597"
+						y="32"
+						width="32"
+						height="8"
+						forecolor="#C31B1B"
+						key="staticText-77"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Inclusion]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="597"
+						y="40"
+						width="32"
+						height="8"
+						forecolor="#09197F"
+						key="staticText-78"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5"/>
+					</textElement>
+				<text><![CDATA[Net TB]]></text>
+				</staticText>
+				<line direction="TopDown">
+					<reportElement
+						x="791"
+						y="-1"
+						width="1"
+						height="51"
+						key="line-3"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="792"
+						y="-1"
+						width="30"
+						height="49"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{STATUS}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="-1"
+						width="0"
+						height="50"
+						key="line-4"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="822"
+						y="-1"
+						width="0"
+						height="50"
+						key="line-5"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="92"
+						y="-1"
+						width="1"
+						height="49"
+						key="line-6"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="25"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="588"
+						y="4"
+						width="170"
+						height="19"
+						key="textField"/>
+					<box>					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font size="8"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA["Page " + $V{PAGE_NUMBER} + " of "]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Report" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						mode="Transparent"
+						x="758"
+						y="4"
+						width="46"
+						height="19"
+						forecolor="#000000"
+						backcolor="#FFFFFF"
+						key="textField"/>
+					<box>					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Left">
+						<font size="8" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="MMMMM dd, yyyy" isBlankWhenNull="false" evaluationTime="Report" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="4"
+						width="204"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica" size="8" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.util.Date"><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

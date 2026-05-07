@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="DA_Arrear_sub_rep_black"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="842"
+		 pageHeight="595"
+		 columnWidth="842"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="emp_id" isForPrompting="true" class="java.math.BigDecimal"/>
+	<parameter name="proc_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="salary_month" isForPrompting="true" class="java.math.BigDecimal"/>
+	<parameter name="sal_type" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="office_id" isForPrompting="true" class="java.lang.Integer"/>
+	<queryString><![CDATA[SELECT grp.PAY_BILL_GROUP_ID,
+  PAY_BILL_GROUP_DESC,
+  proc.PAY_PROCESS_ID,
+  PAY_PROCESS_DESC,
+  DA_DUE_PERCENT,
+  DA_DRAWN_PERCENT,
+  brk.EMPLOYEE_ID,
+  employee_name,
+  DESIGNATION,
+ -- DECODE(sal_month,'1','JAN','2','FEB','3','MAR','4','APR','5','MAY','26','JUN','7','JUL','8','AUG','9','SEP','10','OCT','11','NOV','12','DEC',sal_month) AS sal_month,
+  CASE 
+    WHEN sal_month='1' THEN 'JAN - ' || brk.salary_year
+    WHEN sal_month='2' THEN 'FEB - ' || brk.salary_year
+    WHEN sal_month='3' THEN 'MAR - ' || brk.salary_year
+    WHEN sal_month='4' THEN 'APR - ' || brk.salary_year
+    WHEN sal_month='5' THEN 'MAY - ' || brk.salary_year
+    WHEN sal_month='6' THEN 'JUN - ' || brk.salary_year
+    WHEN sal_month='7' THEN 'JUL - ' || brk.salary_year
+    WHEN sal_month='8' THEN 'AUG - ' || brk.salary_year
+    WHEN sal_month='9' THEN 'SEP - ' || brk.salary_year
+    WHEN sal_month='10' THEN 'OCT - ' || brk.salary_year
+    WHEN sal_month='11' THEN 'NOV - ' || brk.salary_year
+    WHEN sal_month='12' THEN 'DEC - ' || brk.salary_year
+    ELSE ''
+END AS sal_month,
+brk.SALARY_MONTH,
+  brk.SALARY_YEAR,
+  BASIC_PAY_AMT,
+  DA_ARR_DUE_AMT,
+  DA_ARR_DRAWN_AMT,
+  DA_ARR_DIFF_AMT,
+  trans_type,
+  BP_NO,
+  att.REP_PERD_BREAKUP_SLNO,
+  REMARKS,
+--  DECODE (NO_OF_DAYS_FULL_PAY,NULL,NO_OF_DAYS,NO_OF_DAYS_FULL_PAY) AS NO_OF_DAYS_FULL_PAY
+CASE 
+    WHEN NO_OF_DAYS_FULL_PAY IS NULL THEN NO_OF_DAYS 
+    ELSE NO_OF_DAYS_FULL_PAY 
+END AS NO_OF_DAYS_FULL_PAY
+FROM
+  (SELECT da_rate_slno,
+    DA_DUE_PERCENT,
+    DA_DRAWN_PERCENT
+  FROM HRM_PAY_DA_ARREAR_MST
+  WHERE da_rate_slno=
+    (SELECT MAX(da_rate_slno) FROM hrm_pay_da_arrear_mst
+    )
+  AND accounting_for_office_id = $P{office_id}::numeric
+  )mst
+JOIN
+  (SELECT DA_RATE_SLNO,BP_NO FROM HRM_PAY_DA_RATE_MST_7TH
+  )DA
+ON DA.DA_RATE_SLNO=MST.da_rate_slno
+JOIN
+  (SELECT DA_RATE_SLNO,
+    EMPLOYEE_ID,
+    SALARY_MONTH
+    || '' AS sal_month,
+    SALARY_MONTH,
+    SALARY_YEAR,
+    PAY_PROCESS_ID,
+    BASIC_PAY_AMT,
+    DA_ARR_DUE_AMT,
+    DA_ARR_DRAWN_AMT,
+    DA_ARR_DIFF_AMT,
+    'SAL' AS trans_type,
+    REP_PERD_BREAKUP_SLNO,
+    REMARKS,
+    NO_OF_DAYS
+  FROM hrm_pay_da_arrear_breakup
+  WHERE PAY_PROCESS_ID=$P{proc_id}::numeric
+  AND employee_id     =$P{emp_id}::numeric
+  AND SALARY_MONTH    =$P{salary_month}::numeric
+  AND 'SAL'           =$P{sal_type}
+  UNION
+  SELECT DA_RATE_SLNO,
+    EMPLOYEE_ID,
+    PROCESS_MONTH
+    || '' AS sal_month,
+    PROCESS_MONTH,
+    PROCESS_YEAR,
+    PAY_PROCESS_ID,
+    BASIC_PAY_AMT,
+    DA_ARR_DUE_AMT,
+    DA_ARR_DRAWN_AMT,
+    DA_ARR_DIFF_AMT,
+    'SLS' AS trans_type,
+    1     AS perd,
+    REMARKS,
+    NULL AS NO_OF_DAYS
+  FROM HRM_PAY_DA_ARREAR_ADDL
+  WHERE PAY_PROCESS_ID =$P{proc_id}::numeric
+  AND employee_id      =$P{emp_id}::numeric
+  AND PROCESS_MONTH    =$P{salary_month}::numeric
+  AND DA_ARR_TRANS_TYPE=$P{sal_type}
+  )brk
+ON brk.da_rate_slno=mst.da_rate_slno
+JOIN
+  (SELECT PAY_PROCESS_ID,
+    PAY_PROCESS_DESC,
+    ACCOUNTING_FOR_OFFICE_ID,
+    PAY_BILL_GROUP_ID
+  FROM hrm_pay_reg_bill_process_mst
+  )PROC
+ON proc.PAY_PROCESS_ID=brk.PAY_PROCESS_ID
+JOIN
+  (SELECT PAY_BILL_GROUP_ID,
+    PAY_BILL_GROUP_DESC,
+    OFFICE_ID
+  FROM hrm_pay_bill_group_mst
+  )grp
+ON grp.OFFICE_ID         =proc.ACCOUNTING_FOR_OFFICE_ID
+AND grp.PAY_BILL_GROUP_ID=proc.PAY_BILL_GROUP_ID
+JOIN
+  (SELECT EMPLOYEE_ID,
+    EMPLOYEE_NAME
+    || '.'
+    || EMPLOYEE_INITIAL AS employee_name,
+    DESIGNATION
+  FROM view_employee2
+  )emp
+ON emp.employee_id=brk.employee_id
+LEFT OUTER JOIN
+  (SELECT employee_id,
+    SALARY_YEAR,
+    SALARY_MONTH,
+    REP_PERD_BREAKUP_SLNO,
+    NO_OF_DAYS_FULL_PAY
+  FROM hrm_pay_emp_attendance
+  )att
+ON att.employee_id           =brk.employee_id
+AND att.salary_year          =brk.salary_year
+AND att.salary_month         =brk.salary_month
+AND att.REP_PERD_BREAKUP_SLNO=brk.REP_PERD_BREAKUP_SLNO
+AND 'SAL'                    =$P{sal_type}
+ORDER BY employee_id,
+  trans_type,
+  SALARY_YEAR,
+  SALARY_MONTH,
+  REP_PERD_BREAKUP_SLNO]]></queryString>
+
+	<field name="pay_bill_group_id" class="java.lang.String"/>
+	<field name="pay_bill_group_desc" class="java.lang.String"/>
+	<field name="pay_process_id" class="java.math.BigDecimal"/>
+	<field name="pay_process_desc" class="java.lang.String"/>
+	<field name="da_due_percent" class="java.math.BigDecimal"/>
+	<field name="da_drawn_percent" class="java.math.BigDecimal"/>
+	<field name="employee_id" class="java.math.BigDecimal"/>
+	<field name="employee_name" class="java.lang.String"/>
+	<field name="designation" class="java.lang.String"/>
+	<field name="sal_month" class="java.lang.String"/>
+	<field name="salary_month" class="java.math.BigDecimal"/>
+	<field name="salary_year" class="java.math.BigDecimal"/>
+	<field name="basic_pay_amt" class="java.math.BigDecimal"/>
+	<field name="da_arr_due_amt" class="java.math.BigDecimal"/>
+	<field name="da_arr_drawn_amt" class="java.math.BigDecimal"/>
+	<field name="da_arr_diff_amt" class="java.math.BigDecimal"/>
+	<field name="trans_type" class="java.lang.String"/>
+	<field name="bp_no" class="java.lang.String"/>
+	<field name="rep_perd_breakup_slno" class="java.math.BigDecimal"/>
+	<field name="remarks" class="java.lang.String"/>
+	<field name="no_of_days_full_pay" class="java.math.BigDecimal"/>
+
+	<variable name="basic_total" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{basic_pay_amt}]]></variableExpression>
+	</variable>
+	<variable name="due_amt_total" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{da_arr_due_amt}]]></variableExpression>
+	</variable>
+	<variable name="drawn_amt_total" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{da_arr_drawn_amt}]]></variableExpression>
+	</variable>
+	<variable name="diff_amt_total" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{da_arr_diff_amt}]]></variableExpression>
+	</variable>
+
+		<group  name="employee" >
+			<groupExpression><![CDATA[$F{employee_id}]]></groupExpression>
+			<groupHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="33"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="false" pattern="#,##0.00" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="101"
+						y="8"
+						width="52"
+						height="13"
+						forecolor="#0E0707"
+						key="textField-2"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{basic_pay_amt}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="#,##0.00" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="169"
+						y="3"
+						width="55"
+						height="20"
+						forecolor="#0E0707"
+						key="textField-3"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Top">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{da_arr_due_amt}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="#,##0.00" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="231"
+						y="3"
+						width="52"
+						height="20"
+						forecolor="#0E0707"
+						key="textField-4"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{da_arr_drawn_amt}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="#,##0.00" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="298"
+						y="3"
+						width="49"
+						height="20"
+						forecolor="#0E0707"
+						key="textField-5"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Top">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{da_arr_diff_amt}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="#,##0.00" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="451"
+						y="3"
+						width="73"
+						height="27"
+						forecolor="#0E0707"
+						key="textField-6"
+						positionType="Float"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Top">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{remarks}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="3"
+						width="54"
+						height="20"
+						forecolor="#0E0707"
+						key="textField-7"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Top">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{sal_month}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="53"
+						y="3"
+						width="39"
+						height="20"
+						forecolor="#0E0707"
+						key="textField-8"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Top">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{no_of_days_full_pay}]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

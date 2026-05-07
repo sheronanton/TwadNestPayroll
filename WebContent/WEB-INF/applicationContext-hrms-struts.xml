@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-2.0.xsd"
+       default-lazy-init="true">
+       
+      
+      
+      <!--            Pay roll Starts -->
+
+       
+     <bean id="action_surrender" class="com.nic.hrms.payroll.action.Surrender_details_updation" >
+         <property name="surrenderservice" ref="surrenderservice"></property>
+     </bean>
+
+     <bean id="action_Process" class="com.nic.hrms.payroll.action.Surrender_associate_pay_process" >
+         <property name="sur_Process_service" ref="sur_Process_service"></property>
+     </bean>
+
+     <bean id="action_Encashment" class="com.nic.hrms.payroll.action.Encashment_sanction_action" >
+         <property name="encashment_service" ref="encashment_service"></property>
+         <property name="surrenderservice" ref="surrenderservice"></property>
+     </bean>
+     
+     
+     
+        <bean id="action_surrender_val" class="com.nic.hrms.payroll.action.Surrender_details_validation" > 
+            <property name="service_validation" ref="service_validation"></property>   
+        </bean>
+       
+       <bean id="action_basicdetails" class="com.nic.hrms.payroll.action.hrm_pay_basic_details">
+         <property name ="basic_service" ref="basic_service"></property>
+       
+       </bean>
+     
+        <bean id="action_payband_details" class="com.nic.hrms.payroll.action.hrm_pay_band_details">
+         <property name ="pay_fix_service" ref="pay_fix_service"></property>
+           <property name="encashment_service" ref="encashment_service"></property>
+       
+       </bean>
+     
+      
+      <!--            Pay roll End -->
+      
+      
+      
+       </beans>

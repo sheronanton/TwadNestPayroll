@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+"http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping>
+    <class name="com.nic.hrms.payroll.model.Pay_El_Sur_San_trn_dao" table="HRM_PAY_EL_SUR_SAN_TRN" ><!--
+    
+      
+      	<id name="slssanctionid" type="integer"   >
+            <column name="SLS_SANCTION_ID"  />
+            <generator class="assigned" />
+        </id>
+            <property name="pay_element_id" type="string">
+            <column name="PAY_ELEMENT_ID"  length="3"/>
+        </property>
+       
+       
+        
+        --><composite-id>
+         <key-property name="slssanctionid" column="SLS_SANCTION_ID" type="integer"/>
+      <key-property name="pay_element_id" column="PAY_ELEMENT_ID" type="string" />
+               
+        </composite-id>
+       
+       
+       
+       
+       
+       
+     <property name="empid" type="integer">
+            <column name="EMPLOYEE_ID" length="6" />
+        </property>
+
+		<property name="slsyear" type="integer">
+            <column name="SLS_YEAR" length="6" />
+        </property>
+   
+             <property name="pay_value_month" type="integer">
+            <column name="PAY_ELEMENT_VALUE_MONTH" length="6" />
+        </property>
+        
+      
+        <property name="pay_element_sls" type="integer">
+            <column name="PAY_ELEMENT_VALUE_SLS"  length="6" />
+        </property>
+       
+     
+           <property name="updatedBy" type="string">
+            <column name="UPDATED_BY_USER_ID"  />
+        </property>
+           <property name="updatedDate" type="java.sql.Timestamp">
+            <column name="UPDATED_DATE"  />
+        </property>
+       
+           <property name="processflowid" type="string">
+            <column name="PROCESS_FLOW_ID" length="2" />
+        </property>
+       
+       
+       
+       
+          </class>
+               
+     
+</hibernate-mapping>
+
+
+
+

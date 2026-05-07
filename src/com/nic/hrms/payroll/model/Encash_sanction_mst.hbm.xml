@@ -1,0 +1,95 @@
+<?xml version="1.0"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+"http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping>
+    <class name="com.nic.hrms.payroll.model.Encash_sanction_mst_dao" table="HRM_PAY_ENCASH_FINAL_SAN_MST" >
+      
+      	<id name="empid" type="integer">
+            <column name="EMPLOYEE_ID" length="6" />
+        </id>
+        <property name="applieddate" type="date">
+            <column name="APPLIED_DATE"  />
+        </property>
+             <property name="sanprocno" type="string">
+            <column name="SANC_PROC_NO" length="50" />
+        </property>        
+      
+        <property name="sanprocdate" type="date">
+            <column name="SANC_PROC_DATE"  />
+        </property>
+         <property name="noofdaysanc" type="integer">
+            <column name="NO_OF_DAYS_EL_ENCASHED" length="3" />
+        </property>
+        
+          <property name="daysuelencash" type="integer">
+            <column name="NO_DAYS_UEL_ENCASHED" length="3" />
+        </property>
+        
+         <property name="elencashamount" type="integer">
+            <column name="EL_ENCASH_AMOUNT" length="8" />
+        </property>
+        
+               <property name="uelencashamount" type="integer">
+            <column name="UEL_ENCASH_AMOUNT" length="8" />
+        </property>   
+             
+                <property name="totalencashamt" type="integer">
+            <column name="TOTAL_ENCASH_SANCTIONED" length="8" />
+        </property>
+        
+                <property name="totalueldeduct" type="integer">
+            <column name="UEL_ENCASH_DEDUCT" length="8" />
+        </property>
+        
+         <property name="itdeduct" type="integer">
+            <column name="IT_DEDUCTION" length="8" />
+        </property>
+        
+          <property name="cessdeduct" type="integer">
+            <column name="CESS_DEDUCTION" length="8" />
+        </property>
+        
+     
+         <property name="officername" type="string">
+            <column name="PRESIDING_OFFICER_NAME" length="50" />
+        </property>
+        
+         <property name="officerdesig" type="string">
+            <column name="PRESIDING_OFFICER_DESIG" length="50" />
+               </property>
+         <property name="officeid" type="integer">
+            <column name="SANC_OFFICE_ID" length="4" />
+        </property>
+            <property name="remarks" type="string">
+            <column name="REMARKS" length="75" />
+               </property>
+     
+           <property name="updatedBy" type="string">
+            <column name="UPDATED_BY_USER_ID"  />
+        </property>
+           <property name="updatedDate" type="java.sql.Timestamp">
+            <column name="UPDATED_DATE"  />
+        </property>
+       
+           <property name="processflowid" type="string">
+            <column name="PROCESS_FLOW_ID" length="2" />
+        </property>
+       
+         <property name="link_process_id" type="string">
+            <column name="LINKED_TO_PROCESS_ID" length="1" />
+        </property>
+          <property name="unit_id" type="integer">
+            <column name="ACCOUNTING_UNIT_ID" length="3" />
+        </property>
+       
+       
+       
+          </class>
+               
+     
+</hibernate-mapping>
+
+
+
+

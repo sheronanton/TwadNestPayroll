@@ -1,0 +1,3149 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="Hrm_Pay_Arrear_Details_New"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="1080"
+		 pageHeight="864"
+		 columnWidth="1080"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="process_id" isForPrompting="true" class="java.lang.Integer"/>
+	<queryString><![CDATA[select 
+Mst.Employee_Id As Employee_Id, Mst.Pay_Arrear_Sanction_Id As Pay_Arrear_Sanction_Id , Emp_Name ,Designation , 
+PAY_BAND ,GRADEPAY,BASIC_PAY,E01_DRAWN,E01_DUE,E02_DRAWN,E02_DUE,E05_DRAWN,E05_DUE,E06_DRAWN,E06_DUE,E07_DRAWN,E07_DUE,E14_DRAWN,E14_DUE,BASIC_DUE,DA_DUE,HRA_DUE,CCA_DUE,TOTAL_DUE,BASIC_DRAWN,DA_DRAWN,HRA_DRAWN,CCA_DRAWN,TOTAL_DRAWN,NET_DIFF ,CPS_AMT,CPS_ARR_AMT,SPL_PAY_DUE,SPL_PAY_DRAWN,SPL_ALLW_DUE,SPL_ALLW_DRAWN ,
+BRK.SALARY_YEAR AS SALARY_YEAR, BRK.SALARY_MONTH  AS SALARY_MONTH , BRK.REP_PERD_SLNO AS REP_PERD_SLNO,
+DECODE(BRK.SALARY_MONTH,1,'JAN',2,'FEB',3,'MAR',4,'APR',5,'MAY',6,'JUN',7,'JUL',8,'AUG',9,'SEP',10,'OCT',11,'NOV',12,'DEC') || ' - ' || BRK.SALARY_YEAR AS SALARY_YEAR_MONTH,
+to_char(FROM_DATE,'dd/mm/yyyy') AS FROM_DATE,to_char(TO_DATE,'dd/mm/yyyy') AS TO_DATE , NO_OF_DAYS,MONTHLY_PAY,ARR_TO_DATES,ARR_FROM_DATES,
+decode(BRK.REP_PERD_SLNO || ' - ' || to_char(FROM_DATE,'dd/mm/yyyy') || ' - ' || to_char(TO_DATE,'dd/mm/yyyy'),'0 -  - ','SLS PERIOD ',BRK.REP_PERD_SLNO || ' - ' || to_char(FROM_DATE,'dd/mm/yyyy') || ' - ' || to_char(TO_DATE,'dd/mm/yyyy')) as prd
+
+
+
+
+
+
+
+from
+(select employee_id, PAY_ARREAR_SANCTION_ID from HRM_PAY_ARREAR_PROCESS_LINK where  PAY_PROCESS_ID=$P{process_id})mst
+ join
+(select employee_id,EMPLOYEE_PREFIX || ' ' || EMPLOYEE_NAME || '.' || EMPLOYEE_INITIAL as  emp_name,DESIGNATION from VIEW_EMPLOYEE2)emp
+on emp.employee_id = mst.employee_id
+LEFT OUTER JOIN
+(SELECT EMPLOYEE_ID,PAY_BAND ,GRADEPAY,BASIC_PAY FROM HRM_PAY_EMP_BASICPAY_VIEW)PAY ON PAY.EMPLOYEE_ID=MST.EMPLOYEE_ID
+LEFT OUTER JOIN
+(SELECT EMPLOYEE_ID,PAY_ARREAR_SANCTION_ID,SALARY_YEAR,SALARY_MONTH,REP_PERD_SLNO,PAY_ELEMENT_VALUE_DRAWN AS E01_DRAWN,PAY_ELEMENT_VALUE_DUE AS E01_DUE,
+PAY_ELEMENT_VALUE_DIFF AS E01_DIFF ,MONTHLY_PAY FROM   HRM_PAY_ARREAR_EARNING_BREAKUP WHERE PAY_ELEMENT_ID='E01')BRK ON BRK.EMPLOYEE_ID=MST.EMPLOYEE_ID AND BRK.PAY_ARREAR_SANCTION_ID=MST.PAY_ARREAR_SANCTION_ID
+LEFT OUTER JOIN
+(SELECT EMPLOYEE_ID,PAY_ARREAR_SANCTION_ID,SALARY_YEAR,SALARY_MONTH,REP_PERD_SLNO,PAY_ELEMENT_VALUE_DRAWN AS E05_DRAWN,PAY_ELEMENT_VALUE_DUE AS E05_DUE,
+PAY_ELEMENT_VALUE_DIFF AS E05_DIFF  FROM   HRM_PAY_ARREAR_EARNING_BREAKUP WHERE PAY_ELEMENT_ID='E05')E05 ON E05.EMPLOYEE_ID=MST.EMPLOYEE_ID AND E05.PAY_ARREAR_SANCTION_ID=MST.PAY_ARREAR_SANCTION_ID AND E05.SALARY_YEAR=BRK.SALARY_YEAR AND E05.SALARY_MONTH=BRK.SALARY_MONTH AND E05.REP_PERD_SLNO=BRK.REP_PERD_SLNO
+LEFT OUTER JOIN
+(SELECT EMPLOYEE_ID,PAY_ARREAR_SANCTION_ID,SALARY_YEAR,SALARY_MONTH,REP_PERD_SLNO,PAY_ELEMENT_VALUE_DRAWN AS E06_DRAWN,PAY_ELEMENT_VALUE_DUE AS E06_DUE,
+PAY_ELEMENT_VALUE_DIFF AS E06_DIFF FROM   HRM_PAY_ARREAR_EARNING_BREAKUP WHERE PAY_ELEMENT_ID='E06')E06 ON E06.EMPLOYEE_ID=MST.EMPLOYEE_ID AND E06.PAY_ARREAR_SANCTION_ID=MST.PAY_ARREAR_SANCTION_ID AND E06.SALARY_YEAR=BRK.SALARY_YEAR AND E06.SALARY_MONTH=BRK.SALARY_MONTH AND E06.REP_PERD_SLNO=BRK.REP_PERD_SLNO
+
+LEFT OUTER JOIN
+(SELECT EMPLOYEE_ID,PAY_ARREAR_SANCTION_ID,SALARY_YEAR,SALARY_MONTH,REP_PERD_SLNO,PAY_ELEMENT_VALUE_DRAWN AS E07_DRAWN,PAY_ELEMENT_VALUE_DUE AS E07_DUE,
+PAY_ELEMENT_VALUE_DIFF AS E07_DIFF  FROM   HRM_PAY_ARREAR_EARNING_BREAKUP WHERE PAY_ELEMENT_ID='E07')E07 ON E07.EMPLOYEE_ID=MST.EMPLOYEE_ID AND E07.PAY_ARREAR_SANCTION_ID=MST.PAY_ARREAR_SANCTION_ID AND E07.SALARY_YEAR=BRK.SALARY_YEAR AND E07.SALARY_MONTH=BRK.SALARY_MONTH AND E07.REP_PERD_SLNO=BRK.REP_PERD_SLNO
+Left Outer Join
+(Select Employee_Id,Pay_Arrear_Sanction_Id,Salary_Year,Salary_Month,Rep_Perd_Slno,Pay_Element_Value_Drawn As E02_Drawn,Pay_Element_Value_Due As E02_Due,
+Pay_Element_Value_Diff As E02_Diff  From   Hrm_Pay_Arrear_Earning_Breakup Where Pay_Element_Id='E02')E02 On E02.Employee_Id=Mst.Employee_Id And E02.Pay_Arrear_Sanction_Id=Mst.Pay_Arrear_Sanction_Id And E02.Salary_Year=Brk.Salary_Year And E02.Salary_Month=Brk.Salary_Month And E02.Rep_Perd_Slno=Brk.Rep_Perd_Slno
+LEFT OUTER JOIN
+(SELECT EMPLOYEE_ID,PAY_ARREAR_SANCTION_ID,SALARY_YEAR,SALARY_MONTH,REP_PERD_SLNO,PAY_ELEMENT_VALUE_DRAWN AS E14_DRAWN,PAY_ELEMENT_VALUE_DUE AS E14_DUE,
+Pay_Element_Value_Diff As E014_Diff  From   Hrm_Pay_Arrear_Earning_Breakup Where Pay_Element_Id='E14')E14 On E14.Employee_Id=Mst.Employee_Id And E14.Pay_Arrear_Sanction_Id=Mst.Pay_Arrear_Sanction_Id And E14.Salary_Year=Brk.Salary_Year And E14.Salary_Month=Brk.Salary_Month And E14.Rep_Perd_Slno=Brk.Rep_Perd_Slno
+
+LEFT OUTER JOIN
+(SELECT EMPLOYEE_ID,PAY_ARREAR_SANCTION_ID,SALARY_YEAR,SALARY_MONTH,REP_PERD_SLNO,PAY_ELEMENT_VALUE_DUE AS CPS_AMT  FROM   HRM_PAY_ARREAR_EARNING_BREAKUP WHERE PAY_ELEMENT_ID='D06')D06 ON D06.EMPLOYEE_ID=MST.EMPLOYEE_ID AND D06.PAY_ARREAR_SANCTION_ID=MST.PAY_ARREAR_SANCTION_ID AND D06.SALARY_YEAR=BRK.SALARY_YEAR AND D06.SALARY_MONTH=BRK.SALARY_MONTH AND D06.REP_PERD_SLNO=BRK.REP_PERD_SLNO
+
+Join
+(SELECT EMPLOYEE_ID,PAY_ARREAR_SANCTION_ID,BASIC_DUE,DA_DUE,HRA_DUE,CCA_DUE,TOTAL_DUE,BASIC_DRAWN,DA_DRAWN,HRA_DRAWN,CCA_DRAWN,TOTAL_DRAWN,NET_DIFF,CPS_ARR_AMT,SPL_PAY_DUE,SPL_PAY_DRAWN,SPL_ALLW_DUE,SPL_ALLW_DRAWN FROM HRM_PAY_ARREAR_EARNING_SUMMARY)SUMM
+ON SUMM.EMPLOYEE_ID=MST.EMPLOYEE_ID AND SUMM.PAY_ARREAR_SANCTION_ID=MST.PAY_ARREAR_SANCTION_ID
+LEFT OUTER JOIN
+(SELECT EMPLOYEE_ID,PAY_ARREAR_SANCTION_ID,SALARY_YEAR,SALARY_MONTH,REP_PERD_SLNO as REP_PERD_BREAKUP_SLNO,REP_PERD_FROM_DATE as FROM_DATE,REP_PERD_TO_DATE as TO_DATE,NO_OF_DAYS FROM HRM_PAY_ARREAR_PERIOD_DETAIL)PRD ON PRD.EMPLOYEE_ID=MST.EMPLOYEE_ID
+AND PRD.SALARY_YEAR=BRK.SALARY_YEAR AND PRD.SALARY_MONTH=BRK.SALARY_MONTH AND PRD.REP_PERD_BREAKUP_SLNO=BRK.REP_PERD_SLNO AND PRD.PAY_ARREAR_SANCTION_ID=BRK.PAY_ARREAR_SANCTION_ID
+LEFT OUTER JOIN
+(SELECT to_char(MAX(REP_PERD_TO_DATE),'dd/mm/yyyy') AS ARR_TO_DATES,PAY_ARREAR_SANCTION_ID,EMPLOYEE_ID FROM HRM_PAY_ARREAR_PERIOD_DETAIL group by PAY_ARREAR_SANCTION_ID, EMPLOYEE_ID)TOPRD ON TOPRD.EMPLOYEE_ID=MST.EMPLOYEE_ID AND TOPRD.PAY_ARREAR_SANCTION_ID=MST.PAY_ARREAR_SANCTION_ID
+Left Outer Join
+(Select To_Char(Min(Rep_Perd_From_Date),'dd/mm/yyyy') As Arr_From_Dates,Pay_Arrear_Sanction_Id,Employee_Id From Hrm_Pay_Arrear_Period_Detail Group By Pay_Arrear_Sanction_Id, Employee_Id)Fromprd On Fromprd.Employee_Id=Mst.Employee_Id And Fromprd.Pay_Arrear_Sanction_Id=Mst.Pay_Arrear_Sanction_Id
+order by Employee_Id,SALARY_YEAR,SALARY_MONTH,REP_PERD_SLNO]]></queryString>
+
+	<field name="EMPLOYEE_ID" class="java.math.BigDecimal"/>
+	<field name="PAY_ARREAR_SANCTION_ID" class="java.math.BigDecimal"/>
+	<field name="EMP_NAME" class="java.lang.String"/>
+	<field name="DESIGNATION" class="java.lang.String"/>
+	<field name="PAY_BAND" class="java.lang.String"/>
+	<field name="GRADEPAY" class="java.math.BigDecimal"/>
+	<field name="BASIC_PAY" class="java.math.BigDecimal"/>
+	<field name="E01_DRAWN" class="java.math.BigDecimal"/>
+	<field name="E01_DUE" class="java.math.BigDecimal"/>
+	<field name="E02_DRAWN" class="java.math.BigDecimal"/>
+	<field name="E02_DUE" class="java.math.BigDecimal"/>
+	<field name="E05_DRAWN" class="java.math.BigDecimal"/>
+	<field name="E05_DUE" class="java.math.BigDecimal"/>
+	<field name="E06_DRAWN" class="java.math.BigDecimal"/>
+	<field name="E06_DUE" class="java.math.BigDecimal"/>
+	<field name="E07_DRAWN" class="java.math.BigDecimal"/>
+	<field name="E07_DUE" class="java.math.BigDecimal"/>
+	<field name="E14_DRAWN" class="java.math.BigDecimal"/>
+	<field name="E14_DUE" class="java.math.BigDecimal"/>
+	<field name="BASIC_DUE" class="java.math.BigDecimal"/>
+	<field name="DA_DUE" class="java.math.BigDecimal"/>
+	<field name="HRA_DUE" class="java.math.BigDecimal"/>
+	<field name="CCA_DUE" class="java.math.BigDecimal"/>
+	<field name="TOTAL_DUE" class="java.math.BigDecimal"/>
+	<field name="BASIC_DRAWN" class="java.math.BigDecimal"/>
+	<field name="DA_DRAWN" class="java.math.BigDecimal"/>
+	<field name="HRA_DRAWN" class="java.math.BigDecimal"/>
+	<field name="CCA_DRAWN" class="java.math.BigDecimal"/>
+	<field name="TOTAL_DRAWN" class="java.math.BigDecimal"/>
+	<field name="NET_DIFF" class="java.math.BigDecimal"/>
+	<field name="CPS_AMT" class="java.math.BigDecimal"/>
+	<field name="CPS_ARR_AMT" class="java.math.BigDecimal"/>
+	<field name="SPL_PAY_DUE" class="java.math.BigDecimal"/>
+	<field name="SPL_PAY_DRAWN" class="java.math.BigDecimal"/>
+	<field name="SPL_ALLW_DUE" class="java.math.BigDecimal"/>
+	<field name="SPL_ALLW_DRAWN" class="java.math.BigDecimal"/>
+	<field name="SALARY_YEAR" class="java.math.BigDecimal"/>
+	<field name="SALARY_MONTH" class="java.math.BigDecimal"/>
+	<field name="REP_PERD_SLNO" class="java.math.BigDecimal"/>
+	<field name="SALARY_YEAR_MONTH" class="java.lang.String"/>
+	<field name="FROM_DATE" class="java.lang.String"/>
+	<field name="TO_DATE" class="java.lang.String"/>
+	<field name="NO_OF_DAYS" class="java.math.BigDecimal"/>
+	<field name="MONTHLY_PAY" class="java.math.BigDecimal"/>
+	<field name="ARR_TO_DATES" class="java.lang.String"/>
+	<field name="ARR_FROM_DATES" class="java.lang.String"/>
+	<field name="PRD" class="java.lang.String"/>
+
+	<variable name="tot_due" class="java.lang.Double" resetType="Report" calculation="Nothing">
+		<variableExpression><![CDATA[new Double($F{E01_DUE}.
+doubleValue()  + $F{E02_DUE}.doubleValue() + $F{E05_DUE}.doubleValue()+ $F{E06_DUE}.doubleValue()+ $F{E07_DUE}.doubleValue() + $F{E14_DUE}.doubleValue())]]></variableExpression>
+	</variable>
+	<variable name="tot_drawn" class="java.lang.Double" resetType="Report" calculation="Nothing">
+		<variableExpression><![CDATA[new Double($F{E01_DRAWN}.
+doubleValue() + $F{E02_DRAWN}.doubleValue() + $F{E05_DRAWN}.doubleValue()+ $F{E06_DRAWN}.doubleValue()+ $F{E07_DRAWN}.doubleValue()+ $F{E14_DRAWN}.doubleValue())]]></variableExpression>
+	</variable>
+
+		<group  name="employee" isStartNewPage="true" isReprintHeaderOnEachPage="true" >
+			<groupExpression><![CDATA[$F{EMPLOYEE_ID}]]></groupExpression>
+			<groupHeader>
+			<band height="164"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="39"
+						y="1"
+						width="136"
+						height="22"
+						forecolor="#0C34F2"
+						key="staticText-20"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[EMPLOYEE ID & NAME ]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="177"
+						y="1"
+						width="327"
+						height="22"
+						forecolor="#0C34F2"
+						key="textField-16"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[" : " +$F{EMPLOYEE_ID} +" - " + $F{EMP_NAME}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="39"
+						y="22"
+						width="136"
+						height="29"
+						forecolor="#0C34F2"
+						key="staticText-22"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[DESIGNATION]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="177"
+						y="22"
+						width="327"
+						height="29"
+						forecolor="#0C34F2"
+						key="textField-29"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[" : " +$F{DESIGNATION}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="674"
+						y="1"
+						width="386"
+						height="22"
+						forecolor="#FFFFFF"
+						backcolor="#647BC7"
+						key="staticText-23"/>
+					<box rightPadding="2" bottomPadding="2"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[PAY STRUCTURE]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="844"
+						y="51"
+						width="53"
+						height="25"
+						forecolor="#0C34F2"
+						key="textField-31"/>
+					<box rightPadding="1" bottomPadding="1"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="styled">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{BASIC_PAY}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="898"
+						y="51"
+						width="53"
+						height="25"
+						forecolor="#0C34F2"
+						key="textField-32"/>
+					<box rightPadding="1" bottomPadding="1"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="styled">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E05_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="952"
+						y="51"
+						width="53"
+						height="25"
+						forecolor="#0C34F2"
+						key="textField-33"/>
+					<box rightPadding="1" bottomPadding="1"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="styled">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E06_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1006"
+						y="51"
+						width="54"
+						height="25"
+						forecolor="#0C34F2"
+						key="textField-34"/>
+					<box rightPadding="1" bottomPadding="1"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="styled">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E07_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="750"
+						y="51"
+						width="93"
+						height="25"
+						forecolor="#0C34F2"
+						key="textField-35"/>
+					<box rightPadding="1" bottomPadding="1"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="styled">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{PAY_BAND}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="674"
+						y="51"
+						width="75"
+						height="25"
+						forecolor="#0C34F2"
+						key="textField-36"/>
+					<box leftPadding="1" rightPadding="1" topPadding="1" bottomPadding="1"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="styled">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{GRADEPAY}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="674"
+						y="22"
+						width="75"
+						height="29"
+						forecolor="#FFFFFF"
+						backcolor="#8B98D5"
+						key="staticText-30"/>
+					<box leftPadding="1" rightPadding="2" topPadding="1" bottomPadding="2"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[GRADE PAY]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="750"
+						y="22"
+						width="93"
+						height="29"
+						forecolor="#FFFFFF"
+						backcolor="#8B98D5"
+						key="staticText-31"/>
+					<box leftPadding="1" rightPadding="2" topPadding="1" bottomPadding="2"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[PAY BAND]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="898"
+						y="22"
+						width="53"
+						height="29"
+						forecolor="#FFFFFF"
+						backcolor="#8B98D5"
+						key="staticText-33"/>
+					<box leftPadding="1" rightPadding="2" topPadding="1" bottomPadding="2"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[DA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="952"
+						y="22"
+						width="53"
+						height="29"
+						forecolor="#FFFFFF"
+						backcolor="#8B98D5"
+						key="staticText-34"/>
+					<box leftPadding="1" rightPadding="2" topPadding="1" bottomPadding="2"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[HRA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="1006"
+						y="22"
+						width="54"
+						height="29"
+						forecolor="#FFFFFF"
+						backcolor="#8B98D5"
+						key="staticText-35"/>
+					<box leftPadding="1" rightPadding="2" topPadding="1" bottomPadding="2"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[CCA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="844"
+						y="22"
+						width="53"
+						height="29"
+						forecolor="#FFFFFF"
+						backcolor="#8B98D5"
+						key="staticText-36"/>
+					<box leftPadding="1" rightPadding="2" topPadding="1" bottomPadding="2"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[BASIC]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="39"
+						y="51"
+						width="136"
+						height="25"
+						forecolor="#0C34F2"
+						key="staticText-37"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[PAY ARREAR PERIOD]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="177"
+						y="51"
+						width="327"
+						height="25"
+						forecolor="#0C34F2"
+						key="textField-37"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[" : " +$F{ARR_FROM_DATES} + "  -  "+$F{ARR_TO_DATES}]]></textFieldExpression>
+				</textField>
+				<rectangle radius="3" >
+					<reportElement
+						x="29"
+						y="-388"
+						width="1021"
+						height="76"
+						forecolor="#C7D6AB"
+						backcolor="#3E4F8F"
+						key="rectangle-2"/>
+					<graphicElement stretchType="NoStretch"/>
+				</rectangle>
+				<staticText>
+					<reportElement
+						x="32"
+						y="-385"
+						width="22"
+						height="64"
+						forecolor="#FFFFFF"
+						key="staticText-40"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[SL.No]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="56"
+						y="-385"
+						width="173"
+						height="64"
+						forecolor="#FFFFFF"
+						key="staticText-41"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[EMPLOYEE NAME &  DESIGNATION]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="230"
+						y="-385"
+						width="74"
+						height="64"
+						forecolor="#FFFFFF"
+						key="staticText-42"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[PERIOD OF CLAIM]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="310"
+						y="-385"
+						width="280"
+						height="29"
+						forecolor="#FFFFFF"
+						key="staticText-43"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[PAY ARREAR DUE AMOUNT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="599"
+						y="-385"
+						width="283"
+						height="29"
+						forecolor="#FFFFFF"
+						key="staticText-44"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[PAY ARREAR DRAWN AMOUNT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="886"
+						y="-385"
+						width="51"
+						height="64"
+						forecolor="#FFFFFF"
+						key="staticText-45"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[Total Earnings ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="940"
+						y="-385"
+						width="48"
+						height="64"
+						forecolor="#FFFFFF"
+						key="staticText-46"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[CPS Arrear Amount]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="990"
+						y="-385"
+						width="55"
+						height="64"
+						forecolor="#FFFFFF"
+						key="staticText-47"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[ NET AMOUNT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="310"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-48"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[BASIC]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="390"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-49"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[DA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="431"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-50"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[HRA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="471"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-51"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[CCA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="552"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-52"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[TOTAL]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="350"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-53"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Spl Pay]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="511"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-54"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[SPL Allw]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="599"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-55"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[BASIC]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="639"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-56"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Spl Pay]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="680"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-57"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[DA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="721"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-58"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[HRA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="762"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-59"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[CCA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="803"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-60"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[SPL Allw]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="844"
+						y="-354"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-61"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[TOTAL]]></text>
+				</staticText>
+				<line direction="TopDown">
+					<reportElement
+						x="29"
+						y="-388"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-72"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="54"
+						y="-388"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-73"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="230"
+						y="-388"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-74"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="306"
+						y="-388"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-75"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="595"
+						y="-388"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-76"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="884"
+						y="-388"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-77"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="937"
+						y="-388"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-78"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="989"
+						y="-388"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-79"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="1049"
+						y="-388"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-80"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="29"
+						y="-387"
+						width="1019"
+						height="1"
+						forecolor="#FFFFFF"
+						key="line-81"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="29"
+						y="-314"
+						width="1019"
+						height="1"
+						forecolor="#FFFFFF"
+						key="line-82"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="306"
+						y="-356"
+						width="578"
+						height="1"
+						forecolor="#FFFFFF"
+						key="line-83"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="349"
+						y="-356"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-84"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="389"
+						y="-356"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-85"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="429"
+						y="-356"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-86"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="470"
+						y="-356"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-87"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="510"
+						y="-356"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-88"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="550"
+						y="-356"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-89"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="637"
+						y="-356"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-90"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="678"
+						y="-356"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-91"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="719"
+						y="-356"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-92"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="761"
+						y="-356"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-93"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="801"
+						y="-356"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-94"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="842"
+						y="-356"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-95"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="32"
+						y="-191"
+						width="22"
+						height="40"
+						forecolor="#042C99"
+						key="textField-42"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="56"
+						y="-191"
+						width="169"
+						height="20"
+						forecolor="#042C99"
+						key="textField-43"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{EMPLOYEE_ID}+" - "+$F{EMP_NAME}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="56"
+						y="-170"
+						width="169"
+						height="20"
+						forecolor="#042C99"
+						key="textField-44"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{DESIGNATION}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="235"
+						y="-191"
+						width="57"
+						height="40"
+						forecolor="#042C99"
+						key="textField-45"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{ARR_FROM_DATES} +" TO " +$F{ARR_TO_DATES}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="310"
+						y="-192"
+						width="38"
+						height="40"
+						forecolor="#042C99"
+						key="textField-46"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{BASIC_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="390"
+						y="-192"
+						width="38"
+						height="40"
+						forecolor="#042C99"
+						key="textField-47"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{DA_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="431"
+						y="-192"
+						width="38"
+						height="40"
+						forecolor="#042C99"
+						key="textField-48"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{HRA_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="471"
+						y="-192"
+						width="38"
+						height="40"
+						forecolor="#042C99"
+						key="textField-49"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CCA_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="552"
+						y="-192"
+						width="38"
+						height="40"
+						forecolor="#042C99"
+						key="textField-50"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOTAL_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="599"
+						y="-192"
+						width="38"
+						height="40"
+						forecolor="#042C99"
+						key="textField-53"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{BASIC_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="680"
+						y="-192"
+						width="38"
+						height="40"
+						forecolor="#042C99"
+						key="textField-54"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{DA_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="721"
+						y="-192"
+						width="38"
+						height="40"
+						forecolor="#042C99"
+						key="textField-55"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{HRA_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="762"
+						y="-192"
+						width="38"
+						height="40"
+						forecolor="#042C99"
+						key="textField-56"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CCA_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="844"
+						y="-192"
+						width="38"
+						height="40"
+						forecolor="#042C99"
+						key="textField-57"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOTAL_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="886"
+						y="-192"
+						width="51"
+						height="40"
+						forecolor="#042C99"
+						key="textField-60"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[new Double($F{NET_DIFF}.
+doubleValue() + $F{CPS_ARR_AMT}.doubleValue())]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="940"
+						y="-192"
+						width="48"
+						height="40"
+						forecolor="#042C99"
+						key="textField-61"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CPS_ARR_AMT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="990"
+						y="-192"
+						width="55"
+						height="40"
+						forecolor="#042C99"
+						key="textField-62"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{NET_DIFF}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="29"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-96"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="54"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-97"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="230"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-98"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="306"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-99"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="349"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-100"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="389"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-101"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="30"
+						y="-149"
+						width="1019"
+						height="1"
+						forecolor="#288332"
+						key="line-102"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="429"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-103"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="470"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-104"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="510"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-105"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="550"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-106"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="595"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-107"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="637"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-108"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="678"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-109"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="719"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-110"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="761"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-111"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="801"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-112"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="842"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-113"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="884"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-114"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="937"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-115"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="989"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-116"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="1049"
+						y="-196"
+						width="1"
+						height="48"
+						forecolor="#497A50"
+						key="line-117"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<rectangle radius="3" >
+					<reportElement
+						x="39"
+						y="87"
+						width="1021"
+						height="76"
+						forecolor="#C7D6AB"
+						backcolor="#647BC7"
+						key="rectangle-3"/>
+					<graphicElement stretchType="NoStretch"/>
+				</rectangle>
+				<staticText>
+					<reportElement
+						x="44"
+						y="90"
+						width="59"
+						height="64"
+						forecolor="#FFFFFF"
+						key="staticText-62"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[SALARY YEAR & MONTH]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="106"
+						y="90"
+						width="111"
+						height="64"
+						forecolor="#FFFFFF"
+						key="staticText-63"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[REPORTING PERIOD]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="267"
+						y="90"
+						width="47"
+						height="64"
+						forecolor="#FFFFFF"
+						key="staticText-64"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[Monthly Pay]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="320"
+						y="90"
+						width="280"
+						height="29"
+						forecolor="#FFFFFF"
+						key="staticText-65"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[PAY ARREAR DUE AMOUNT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="609"
+						y="90"
+						width="283"
+						height="29"
+						forecolor="#FFFFFF"
+						key="staticText-66"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[PAY ARREAR DRAWN AMOUNT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="896"
+						y="90"
+						width="51"
+						height="64"
+						forecolor="#FFFFFF"
+						key="staticText-67"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[Total Earnings ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="950"
+						y="90"
+						width="48"
+						height="64"
+						forecolor="#FFFFFF"
+						key="staticText-68"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[CPS Arrear Amount]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="1000"
+						y="90"
+						width="55"
+						height="64"
+						forecolor="#FFFFFF"
+						key="staticText-69"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[ NET AMOUNT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="320"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-70"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[BASIC]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="400"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-71"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[DA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="441"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-72"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[HRA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="481"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-73"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[CCA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="562"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-74"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[TOTAL]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="360"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-75"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Spl Pay]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="521"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-76"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[SPL Allw]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="609"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-77"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[BASIC]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="649"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-78"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Spl Pay]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="690"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-79"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[DA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="731"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-80"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[HRA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="772"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-81"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[CCA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="813"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-82"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[SPL Allw]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="854"
+						y="121"
+						width="38"
+						height="33"
+						forecolor="#FFFFFF"
+						key="staticText-83"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[TOTAL]]></text>
+				</staticText>
+				<line direction="TopDown">
+					<reportElement
+						x="38"
+						y="87"
+						width="1"
+						height="76"
+						forecolor="#647BC7"
+						key="line-118"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="106"
+						y="87"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-119"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="264"
+						y="87"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-120"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="316"
+						y="87"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-121"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="605"
+						y="87"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-122"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="894"
+						y="87"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-123"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="947"
+						y="87"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-124"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="999"
+						y="87"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-125"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="1060"
+						y="87"
+						width="1"
+						height="76"
+						forecolor="#647BC7"
+						key="line-126"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="39"
+						y="88"
+						width="1019"
+						height="1"
+						forecolor="#647BC7"
+						key="line-127"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="39"
+						y="161"
+						width="1019"
+						height="1"
+						forecolor="#647BC7"
+						key="line-128"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="316"
+						y="119"
+						width="578"
+						height="1"
+						forecolor="#FFFFFF"
+						key="line-129"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="359"
+						y="119"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-130"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="399"
+						y="119"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-131"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="439"
+						y="119"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-132"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="480"
+						y="119"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-133"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="520"
+						y="119"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-134"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="560"
+						y="119"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-135"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="647"
+						y="119"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-136"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="688"
+						y="119"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-137"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="729"
+						y="119"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-138"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="771"
+						y="119"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-139"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="811"
+						y="119"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-140"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="852"
+						y="119"
+						width="1"
+						height="44"
+						forecolor="#FFFFFF"
+						key="line-141"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<staticText>
+					<reportElement
+						x="223"
+						y="90"
+						width="37"
+						height="64"
+						forecolor="#FFFFFF"
+						key="staticText-84"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true" isItalic="false"/>
+					</textElement>
+				<text><![CDATA[NO OF DAYS]]></text>
+				</staticText>
+				<line direction="TopDown">
+					<reportElement
+						x="220"
+						y="88"
+						width="1"
+						height="76"
+						forecolor="#FFFFFF"
+						key="line-165"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="55"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="54"
+						y="4"
+						width="250"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-86"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="14" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA["Total "]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="320"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-88"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{BASIC_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="400"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-89"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{DA_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="441"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-90"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{HRA_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="481"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-91"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CCA_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="562"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-92"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOTAL_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="360"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-93"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{SPL_PAY_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="521"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-94"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{SPL_ALLW_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="609"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-95"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{BASIC_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="690"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-96"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{DA_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="731"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-97"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{HRA_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="772"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-98"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CCA_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="854"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-99"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOTAL_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="649"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-100"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{SPL_PAY_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="813"
+						y="4"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-101"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{SPL_ALLW_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="896"
+						y="4"
+						width="51"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-102"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[new Double($F{TOTAL_DUE}.
+doubleValue() - $F{TOTAL_DRAWN}.doubleValue())]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="950"
+						y="4"
+						width="48"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-103"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CPS_ARR_AMT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1000"
+						y="4"
+						width="55"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-104"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{NET_DIFF}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="38"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-166"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="316"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-169"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="359"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-170"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="399"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-171"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="39"
+						y="46"
+						width="1021"
+						height="1"
+						forecolor="#647BC7"
+						key="line-172"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="439"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-173"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="480"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-174"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="520"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-175"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="560"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-176"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="605"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-177"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="647"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-178"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="688"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-179"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="729"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-180"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="771"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-181"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="811"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-182"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="852"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-183"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="894"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-184"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="947"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-185"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="999"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-186"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="1060"
+						y="-1"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-187"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="36"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="39"
+						y="1"
+						width="1021"
+						height="30"
+						forecolor="#FFFFFF"
+						backcolor="#647BC7"
+						key="staticText-1"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[PAY ARREAR  REPORT  -  EMPLOYEE BREAKUP DETAILS]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="823"
+						y="1"
+						width="80"
+						height="30"
+						forecolor="#FFFFFF"
+						key="staticText-85"/>
+					<box></box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Print Date :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" pattern="dd/MM/yyyy" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="906"
+						y="1"
+						width="106"
+						height="30"
+						forecolor="#FFFFFF"
+						key="textField-105"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.util.Date"><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="45"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="44"
+						y="2"
+						width="59"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-63"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{SALARY_YEAR_MONTH}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="106"
+						y="2"
+						width="116"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-64"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{PRD}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="267"
+						y="2"
+						width="47"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-66"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{MONTHLY_PAY}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="320"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-67"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E01_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="400"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-68"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E05_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="441"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-69"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E06_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="481"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-70"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E07_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="562"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-71"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[$V{tot_due}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="360"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-72"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E02_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="521"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-73"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E14_DUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="609"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-74"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E01_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="690"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-75"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E05_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="731"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-76"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E06_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="772"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-77"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E07_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="854"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-78"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[$V{tot_drawn}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="649"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-79"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E02_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="813"
+						y="2"
+						width="38"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-80"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{E14_DRAWN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="896"
+						y="2"
+						width="51"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-81"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[new Double($V{tot_due}.
+doubleValue() - $V{tot_drawn}.doubleValue())]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="950"
+						y="2"
+						width="48"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-82"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CPS_AMT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1000"
+						y="2"
+						width="55"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-83"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[new Double($V{tot_due}.
+doubleValue() - $V{tot_drawn}.doubleValue() - $F{CPS_AMT}.doubleValue())]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="38"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-142"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="106"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-143"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="264"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-144"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="316"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-145"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="359"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-146"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="399"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-147"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="40"
+						y="44"
+						width="1019"
+						height="1"
+						forecolor="#647BC7"
+						key="line-148"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="439"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-149"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="480"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-150"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="520"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-151"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="560"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-152"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="605"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-153"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="647"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-154"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="688"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-155"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="729"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-156"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="771"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-157"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="811"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-158"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="852"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-159"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="894"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-160"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="947"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-161"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="999"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-162"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="1060"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-163"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="220"
+						y="-3"
+						width="1"
+						height="48"
+						forecolor="#647BC7"
+						key="line-164"
+						stretchType="RelativeToBandHeight"/>
+					<graphicElement stretchType="RelativeToBandHeight"/>
+				</line>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="223"
+						y="2"
+						width="37"
+						height="40"
+						forecolor="#0C34F2"
+						key="textField-84"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{NO_OF_DAYS}]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="50"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

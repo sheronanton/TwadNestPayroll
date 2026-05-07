@@ -1,0 +1,1299 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="GPF_Authorisation_Interest_Notification"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Portrait"
+		 pageWidth="595"
+		 pageHeight="842"
+		 columnWidth="535"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="20"
+		 bottomMargin="20"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="gpf_no" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="auth_no" isForPrompting="true" class="java.lang.Integer"/>
+	<queryString><![CDATA[select * from
+(select GPF_NO,FINANCIAL_YEAR,PROC_NO,to_char(PROC_DATE,'dd/mm/yyyy') as PROC_DATE,decode(SETTLEMENT_REASON,'R','Retired','D','Died','V','took VRS')as SETTLEMENT_REASON,to_char(RETIRED_OR_DIED_DATE,'dd/mm/yyyy') as RETIRED_OR_DIED_DATE,
+coalesce(REG_CB,0) as REG_CB,coalesce(REG_DEPOSIT,0) as REG_DEPOSIT,coalesce(REG_INT,0) as REG_INT,coalesce(REG_MISSING_CR_DB,0) as REG_MISSING_CR_DB,
+coalesce(REG_INT_MISSING_CR_DB,0) as REG_INT_MISSING_CR_DB,coalesce(REG_WITHDRAWALS,0)as REG_WITHDRAWALS,coalesce(REG_EXCESS_CR_DB,0)as REG_EXCESS_CR_DB,
+coalesce(REG_INT_EXCESS_CR_DB,0) as REG_INT_EXCESS_CR_DB,coalesce(REG_AMT_ALREADY_AUTH,0) as REG_AMT_ALREADY_AUTH,coalesce(IMP_REG_CB,0)as IMP_REG_CB,coalesce(IMP_REG_DEPOSIT,0)as IMP_REG_DEPOSIT,
+coalesce(IMP_INT,0)as IMP_INT,coalesce(IMP_MISS_CR_DB,0)as IMP_MISS_CR_DB,coalesce(IMP_INT_MISS_CR_DB,0)as IMP_INT_MISS_CR_DB,
+coalesce(IMP_WITH,0)as IMP_WITH,coalesce(IMP_EXCESS_CR_DB,0)as IMP_EXCESS_CR_DB,coalesce(IMP_INT_MISS_EXCESS_CR_DB,0)as IMP_INT_MISS_EXCESS_CR_DB,
+coalesce(IMP_AMT_ALREADY_AUTH,0)as IMP_AMT_ALREADY_AUTH,coalesce(IMP_AMT_BAL_AUTH,0)as IMP_AMT_BAL_AUTH,coalesce(REG_AMT_BAL_AUTH,0)as REG_AMT_BAL_AUTH,
+coalesce(REG_DEPOSIT_TOTAL,0)as REG_DEPOSIT_TOTAL,coalesce(REG_DEDUCT_TOTAL,0)as REG_DEDUCT_TOTAL,coalesce(IM_DEPOSIT_TOTAL,0)as IM_DEPOSIT_TOTAL,coalesce(IM_DEDUCT_TOTAL,0)as IM_DEDUCT_TOTAL,
+INTEREST_CALC_RATE,concat('31.03.',SUBSTR(FINANCIAL_YEAR,1,INSTR(FINANCIAL_YEAR,'-')-1) )as last_finance_date,
+concat('01.04.',SUBSTR(FINANCIAL_YEAR,INSTR(FINANCIAL_YEAR,'-')+1)) as current_finance_date,decode(PROCESS_FLOW_STATUS_ID,'FR',' ','ED','Draft','CR','Draft')as REPORT_STATUS,AUTH_SLNO,to_char(INT_TOBE_CALC_DATE,'dd/mm/yyyy')as INT_TOBE_CALC_DATE
+,to_char(CURRENT_FIN_END_DATE,'dd/mm/yyyy')as CURRENT_FIN_END_DATE        
+        
+from HRM_GPF_SETTLEMENT_NOTE where gpf_no=$P{gpf_no} and auth_slno=$P{auth_no}
+)a
+left outer join
+(select gpf_no as gpf_no1,concat(employee_name,concat('.',EMPLOYEE_INITIAL)) as emp_name,SLIP_ISSUED_FIN_YEAR from hrm_mst_employees,HRM_GPF_LAST_SLIP_ISSUED  )b
+
+on a.gpf_no=b.gpf_no1]]></queryString>
+
+	<field name="GPF_NO" class="java.math.BigDecimal"/>
+	<field name="FINANCIAL_YEAR" class="java.lang.String"/>
+	<field name="PROC_NO" class="java.lang.String"/>
+	<field name="PROC_DATE" class="java.lang.String"/>
+	<field name="SETTLEMENT_REASON" class="java.lang.String"/>
+	<field name="RETIRED_OR_DIED_DATE" class="java.lang.String"/>
+	<field name="REG_CB" class="java.math.BigDecimal"/>
+	<field name="REG_DEPOSIT" class="java.math.BigDecimal"/>
+	<field name="REG_INT" class="java.math.BigDecimal"/>
+	<field name="REG_MISSING_CR_DB" class="java.math.BigDecimal"/>
+	<field name="REG_INT_MISSING_CR_DB" class="java.math.BigDecimal"/>
+	<field name="REG_WITHDRAWALS" class="java.math.BigDecimal"/>
+	<field name="REG_EXCESS_CR_DB" class="java.math.BigDecimal"/>
+	<field name="REG_INT_EXCESS_CR_DB" class="java.math.BigDecimal"/>
+	<field name="REG_AMT_ALREADY_AUTH" class="java.math.BigDecimal"/>
+	<field name="IMP_REG_CB" class="java.math.BigDecimal"/>
+	<field name="IMP_REG_DEPOSIT" class="java.math.BigDecimal"/>
+	<field name="IMP_INT" class="java.math.BigDecimal"/>
+	<field name="IMP_MISS_CR_DB" class="java.math.BigDecimal"/>
+	<field name="IMP_INT_MISS_CR_DB" class="java.math.BigDecimal"/>
+	<field name="IMP_WITH" class="java.math.BigDecimal"/>
+	<field name="IMP_EXCESS_CR_DB" class="java.math.BigDecimal"/>
+	<field name="IMP_INT_MISS_EXCESS_CR_DB" class="java.math.BigDecimal"/>
+	<field name="IMP_AMT_ALREADY_AUTH" class="java.math.BigDecimal"/>
+	<field name="IMP_AMT_BAL_AUTH" class="java.math.BigDecimal"/>
+	<field name="REG_AMT_BAL_AUTH" class="java.math.BigDecimal"/>
+	<field name="REG_DEPOSIT_TOTAL" class="java.math.BigDecimal"/>
+	<field name="REG_DEDUCT_TOTAL" class="java.math.BigDecimal"/>
+	<field name="IM_DEPOSIT_TOTAL" class="java.math.BigDecimal"/>
+	<field name="IM_DEDUCT_TOTAL" class="java.math.BigDecimal"/>
+	<field name="INTEREST_CALC_RATE" class="java.math.BigDecimal"/>
+	<field name="LAST_FINANCE_DATE" class="java.lang.String"/>
+	<field name="CURRENT_FINANCE_DATE" class="java.lang.String"/>
+	<field name="REPORT_STATUS" class="java.lang.String"/>
+	<field name="AUTH_SLNO" class="java.math.BigDecimal"/>
+	<field name="INT_TOBE_CALC_DATE" class="java.lang.String"/>
+	<field name="CURRENT_FIN_END_DATE" class="java.lang.String"/>
+	<field name="GPF_NO1" class="java.math.BigDecimal"/>
+	<field name="EMP_NAME" class="java.lang.String"/>
+	<field name="SLIP_ISSUED_FIN_YEAR" class="java.lang.String"/>
+
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="50"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="158"
+						y="30"
+						width="184"
+						height="16"
+						key="staticText-3"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[G.P.F Settlement Notification]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="459"
+						y="5"
+						width="69"
+						height="16"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{REPORT_STATUS}]]></textFieldExpression>
+				</textField>
+			</band>
+		</title>
+		<pageHeader>
+			<band height="50"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="50"
+						y="7"
+						width="122"
+						height="13"
+						key="staticText-1"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[Note Submited / Sir,]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="50"
+						y="26"
+						width="32"
+						height="13"
+						key="staticText-20"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[Sub :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="100"
+						y="26"
+						width="176"
+						height="13"
+						key="staticText-21"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[G.P.F -Rate of Interest for the year ]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="285"
+						y="26"
+						width="100"
+						height="13"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{FINANCIAL_YEAR}]]></textFieldExpression>
+				</textField>
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="30"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="100"
+						y="2"
+						width="114"
+						height="13"
+						key="staticText-51"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[Orders requested -Reg]]></text>
+				</staticText>
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="528"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="62"
+						y="18"
+						width="109"
+						height="14"
+						key="staticText-14"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[In the M.D's Proc .No.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="261"
+						y="18"
+						width="33"
+						height="14"
+						key="staticText-15"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[Dated]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="374"
+						y="18"
+						width="108"
+						height="14"
+						key="staticText-16"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[orders for the rate of ]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="172"
+						y="18"
+						width="89"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{PROC_NO}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="50"
+						y="73"
+						width="474"
+						height="12"
+						key="staticText-5"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[In this connection it may be stated that while making final settlement in respect  of Thiru/Tmt.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="122"
+						y="89"
+						width="22"
+						height="14"
+						key="staticText-6"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[who]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="204"
+						y="89"
+						width="19"
+						height="14"
+						key="staticText-7"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[ on]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="305"
+						y="89"
+						width="154"
+						height="15"
+						key="staticText-8"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[the interest was allowed upto]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="20"
+						y="122"
+						width="85"
+						height="15"
+						key="staticText-10"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[ worked out from ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="192"
+						y="122"
+						width="16"
+						height="15"
+						key="staticText-11"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[to]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="50"
+						y="37"
+						width="255"
+						height="14"
+						key="staticText-17"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[interest has been allowed for G.P.F accumulation at]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="338"
+						y="37"
+						width="28"
+						height="14"
+						key="staticText-18"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[% p.a.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="369"
+						y="37"
+						width="59"
+						height="15"
+						key="staticText-19"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[for the year ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="100"
+						y="-41"
+						width="335"
+						height="13"
+						key="staticText-23"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[Issue of further  authorisation towards interest for the settled cases]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="359"
+						y="180"
+						width="34"
+						height="14"
+						key="staticText-24"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[G.P.F]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="449"
+						y="180"
+						width="35"
+						height="14"
+						key="staticText-26"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[G.P.F]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="40"
+						y="217"
+						width="60"
+						height="15"
+						key="staticText-28"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[1.C.B as per ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="184"
+						y="217"
+						width="40"
+						height="15"
+						key="staticText-29"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[A/c.slip]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="40"
+						y="237"
+						width="136"
+						height="14"
+						key="staticText-30"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[2.Add subsequent deposit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="40"
+						y="259"
+						width="74"
+						height="13"
+						key="staticText-31"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[3.Interest from ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="184"
+						y="259"
+						width="14"
+						height="13"
+						key="staticText-32"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[to]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="41"
+						y="276"
+						width="174"
+						height="14"
+						key="staticText-33"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[4.Add missing Credit/Excess debit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="40"
+						y="293"
+						width="215"
+						height="15"
+						key="staticText-34"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[5.Inter for missing credit/excess debit upto]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="255"
+						y="318"
+						width="44"
+						height="14"
+						key="staticText-35"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[  TOTAL]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="40"
+						y="346"
+						width="59"
+						height="16"
+						key="staticText-36"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[DEDUCT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="40"
+						y="370"
+						width="152"
+						height="14"
+						key="staticText-37"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[1.Subsequent withdrawals]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="40"
+						y="390"
+						width="151"
+						height="13"
+						key="staticText-38"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[2.Excess credit / missing debit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="40"
+						y="412"
+						width="229"
+						height="15"
+						key="staticText-39"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[3.Interest for excess credit/missing debit upto ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="41"
+						y="433"
+						width="151"
+						height="12"
+						key="staticText-40"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[4.Amount already authorised]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="40"
+						y="187"
+						width="69"
+						height="15"
+						key="staticText-45"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[DEPOSIT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="255"
+						y="459"
+						width="47"
+						height="16"
+						key="staticText-46"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[  TOTAL]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="122"
+						y="491"
+						width="185"
+						height="16"
+						key="staticText-47"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Balance to be authorised]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="20"
+						y="107"
+						width="504"
+						height="15"
+						key="staticText-48"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[only.He /She is  eligible for the payment of interest upto the admissibility of interest due is now ]]></text>
+				</staticText>
+				<line direction="TopDown">
+					<reportElement
+						x="34"
+						y="173"
+						width="475"
+						height="0"
+						key="line-1"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="34"
+						y="173"
+						width="0"
+						height="340"
+						key="line-2"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="508"
+						y="173"
+						width="0"
+						height="340"
+						key="line-3"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="34"
+						y="513"
+						width="473"
+						height="0"
+						key="line-4"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="331"
+						y="173"
+						width="0"
+						height="340"
+						key="line-5"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="34"
+						y="341"
+						width="475"
+						height="0"
+						key="line-6"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="34"
+						y="313"
+						width="475"
+						height="0"
+						key="line-7"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="34"
+						y="212"
+						width="475"
+						height="0"
+						key="line-8"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="34"
+						y="364"
+						width="475"
+						height="0"
+						key="line-9"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="34"
+						y="452"
+						width="475"
+						height="0"
+						key="line-10"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="34"
+						y="481"
+						width="475"
+						height="0"
+						key="line-11"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="BottomUp">
+					<reportElement
+						x="425"
+						y="173"
+						width="1"
+						height="340"
+						key="line-12"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<textField isStretchWithOverflow="false" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="305"
+						y="37"
+						width="33"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{INTEREST_CALC_RATE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="435"
+						y="37"
+						width="73"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{FINANCIAL_YEAR}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="20"
+						y="89"
+						width="100"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{EMP_NAME}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="144"
+						y="89"
+						width="60"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{SETTLEMENT_REASON}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="459"
+						y="89"
+						width="65"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{LAST_FINANCE_DATE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="114"
+						y="122"
+						width="71"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{CURRENT_FINANCE_DATE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="114"
+						y="259"
+						width="70"
+						height="13"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{CURRENT_FINANCE_DATE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="338"
+						y="217"
+						width="79"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REG_CB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="338"
+						y="237"
+						width="79"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REG_DEPOSIT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="338"
+						y="259"
+						width="79"
+						height="13"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REG_INT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="338"
+						y="276"
+						width="79"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REG_MISSING_CR_DB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="338"
+						y="293"
+						width="79"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REG_INT_MISSING_CR_DB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="338"
+						y="370"
+						width="79"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REG_WITHDRAWALS}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="338"
+						y="390"
+						width="79"
+						height="13"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REG_EXCESS_CR_DB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="338"
+						y="412"
+						width="79"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REG_INT_EXCESS_CR_DB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="338"
+						y="433"
+						width="79"
+						height="12"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REG_AMT_ALREADY_AUTH}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="428"
+						y="217"
+						width="78"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_REG_CB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="428"
+						y="237"
+						width="78"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_REG_DEPOSIT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="428"
+						y="259"
+						width="78"
+						height="13"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_INT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="428"
+						y="276"
+						width="78"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_MISS_CR_DB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="428"
+						y="293"
+						width="78"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_INT_MISS_CR_DB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="428"
+						y="370"
+						width="78"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_WITH}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="428"
+						y="390"
+						width="78"
+						height="13"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_EXCESS_CR_DB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="428"
+						y="412"
+						width="78"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_INT_MISS_EXCESS_CR_DB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="428"
+						y="433"
+						width="78"
+						height="12"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_AMT_ALREADY_AUTH}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="428"
+						y="491"
+						width="78"
+						height="16"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_AMT_BAL_AUTH}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="338"
+						y="491"
+						width="79"
+						height="16"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REG_AMT_BAL_AUTH}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="338"
+						y="318"
+						width="79"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REG_DEPOSIT_TOTAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="338"
+						y="459"
+						width="79"
+						height="16"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REG_DEDUCT_TOTAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="428"
+						y="318"
+						width="78"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IM_DEPOSIT_TOTAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="428"
+						y="459"
+						width="78"
+						height="16"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IM_DEDUCT_TOTAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="294"
+						y="18"
+						width="80"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{PROC_DATE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="223"
+						y="89"
+						width="76"
+						height="14"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{RETIRED_OR_DIED_DATE}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="348"
+						y="194"
+						width="56"
+						height="13"
+						key="staticText-52"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[(REGULAR)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="435"
+						y="194"
+						width="68"
+						height="13"
+						key="staticText-53"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[(IMPOUNDED)]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="105"
+						y="217"
+						width="71"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{SLIP_ISSUED_FIN_YEAR}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="214"
+						y="122"
+						width="85"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{CURRENT_FIN_END_DATE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="198"
+						y="259"
+						width="81"
+						height="13"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{CURRENT_FIN_END_DATE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="255"
+						y="293"
+						width="71"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{CURRENT_FIN_END_DATE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="269"
+						y="412"
+						width="62"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{CURRENT_FIN_END_DATE}]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="44"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="50"
+						y="23"
+						width="468"
+						height="15"
+						key="staticText-49"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[  Subject to approval a draft authorization letter is put up below for approval please.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="50"
+						y="0"
+						width="472"
+						height="17"
+						key="staticText-50"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[  Therefore requested for orders for the issue of authorisation of the balance interest amount]]></text>
+				</staticText>
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="50"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<lastPageFooter>
+			<band height="50"  isSplitAllowed="true" >
+			</band>
+		</lastPageFooter>
+		<summary>
+			<band height="50"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

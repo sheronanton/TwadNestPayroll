@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-2.0.xsd"
+	default-lazy-init="true">
+       
+    <bean id="sessionFactory" class="org.springframework.orm.hibernate3.annotation.AnnotationSessionFactoryBean">
+        <property name="dataSource" ref="dataSource"/>
+        <property name="configLocation" value="classpath:hibernate.cfg.xml"/>
+        <property name="hibernateProperties">
+            <value>
+                hibernate.dialect=${hibernate.dialect}
+                hibernate.query.substitutions=true 'Y', false 'N'
+                hibernate.cache.use_second_level_cache=true
+                hibernate.cache.provider_class=org.hibernate.cache.EhCacheProvider
+                hibernate.jdbc.batch_size=0
+                hibernate.show_sql=false
+                hibernate.connection.autocommit=true
+            </value>            
+        </property>
+    </bean>
+    
+    
+    
+    <bean id="transactionManager" class="org.springframework.orm.hibernate3.HibernateTransactionManager">
+        <property name="sessionFactory" ref="sessionFactory"/>
+    </bean>
+    
+
+
+<!--  Payroll Application Starts  -->
+
+           <bean id="surrenderservice" class="com.nic.hrms.payroll.dao.impl.SurrenderDetailsImpl">
+           <property name="sessionFactory" ref="sessionFactory"/>
+         	</bean>
+
+
+
+             <bean id="sur_Process_service" class="com.nic.hrms.payroll.dao.impl.Surrender_Process_Impl">
+           <property name="sessionFactory" ref="sessionFactory"/>
+         	</bean>
+
+
+
+ 
+              <bean id="encashment_service" class="com.nic.hrms.payroll.dao.impl.Encashment_sanction_Impl">
+           <property name="sessionFactory" ref="sessionFactory"/>
+         	</bean>
+            
+              <bean id="service_validation" class="com.nic.hrms.payroll.dao.impl.getdetails_daoimpl">
+           <property name="sessionFactory" ref="sessionFactory"/>
+             </bean>
+
+            <bean id="basic_service" class="com.nic.hrms.payroll.dao.impl.Basic_Details_Impl">
+             <property name="sessionFactory" ref="sessionFactory"/>
+            </bean>
+
+
+ 
+ 
+            <bean id="pay_fix_service" class="com.nic.hrms.payroll.dao.impl.hrm_pay_fix_dao_impl">
+               <property name="sessionFactory" ref="sessionFactory"/>
+            </bean>
+
+
+<!--  Payroll Application Ends -->
+
+
+
+
+	
+	
+	
+	
+	
+		  
+   </beans>

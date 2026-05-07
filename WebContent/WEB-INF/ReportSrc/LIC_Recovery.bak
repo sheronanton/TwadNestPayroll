@@ -1,0 +1,723 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="LIC_Recovery"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="1080"
+		 pageHeight="864"
+		 columnWidth="980"
+		 columnSpacing="0"
+		 leftMargin="50"
+		 rightMargin="50"
+		 topMargin="20"
+		 bottomMargin="20"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="month" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="year" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="PAYSUBGROUPID" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="UNITID" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="OFFICEID" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="SALESYEAR" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="SALESMONTH" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="PROCESSID" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="PAYGROUPID" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="element_id" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA["/home/oracle/Desktop/jasper/"]]></defaultValueExpression>
+	</parameter>
+	<queryString><![CDATA[SELECT 
+F.PAY_BILL_GROUP_DESC as "PAY_BILL_GROUP_DESC",E.LIC_BRANCH_ID,E.LIC_BRANCH_NAME as "LIC_BRANCH_NAME",C.CREDIT_AC_HEAD_CODE as "CREDIT_AC_HEAD_CODE",A.EMPLOYEE_ID as "employee_id",D.EMPLOYEE_NAME as "EMPLOYEE_NAME",D.DESIGNATION as "DESIGNATION",A.PAY_ELEMENT_VALUE as "PAY_ELEMENT_VALUE",
+---DECODE(SALARY_MONTH,1,'Jan',2,'Feb',3,'Mar',4,'Apr',5,'May',6,'Jun',7,'Jul',8,'Aug',9,'Sep',10,'Oct',11,'Nov',12,'Dec') as MONTH_LIKE,
+case
+		when (SALARY_MONTH='1') then 'Jan'
+		when (SALARY_MONTH='2') then 'Feb'
+		when (SALARY_MONTH='3') then 'Mar'
+		when (SALARY_MONTH='4') then 'Apr'
+		when (SALARY_MONTH='5') then 'May'
+		when (SALARY_MONTH='6') then 'Jun'
+		when (SALARY_MONTH='7') then 'Jul'
+		when (SALARY_MONTH='8') then 'Aug'
+		when (SALARY_MONTH='9') then 'Sep'
+		when (SALARY_MONTH='10') then 'Oct'
+		when (SALARY_MONTH='11') then 'Nov'
+		when (SALARY_MONTH='12') then 'Dec' end as "MONTH_LIKE", 
+
+SALARY_MONTH as "SALARY_MONTH",SALARY_YEAR as "SALARY_YEAR"
+FROM
+(SELECT EMPLOYEE_ID,PAY_ELEMENT_ID,PAY_ELEMENT_VALUE,PAY_BILL_GROUP_ID,ACCOUNTING_FOR_OFFICE_ID,SALARY_MONTH,SALARY_YEAR FROM HRM_PAY_EMP_RECOVERY_VIEW WHERE PAY_PROCESS_ID=$P{PROCESSID}::int AND PAY_ELEMENT_ID='D39' AND PAY_ELEMENT_VALUE<>0)A
+LEFT OUTER JOIN 
+(SELECT DISTINCT EMPLOYEE_ID,LIC_BRANCH_ID FROM HRM_PAY_EMP_LIC_LINK_MST  
+union SELECT DISTINCT EMPLOYEE_ID, BRANCH_ID as LIC_BRANCH_ID FROM HRM_PAY_EMP_LIC_PLI_AC_MST
+)B ON A.EMPLOYEE_ID=B.EMPLOYEE_ID 
+LEFT OUTER JOIN 
+(SELECT LIC_BRANCH_ID,LIC_BRANCH_NAME FROM HRM_PAY_LIC_BRANCH_MST)E ON E.LIC_BRANCH_ID=B.LIC_BRANCH_ID
+left outer Join
+(Select Pay_Element_Id,Credit_Ac_Head_Code From Hrm_Pay_Ac_Code_Saltype_Mst)C On C.Pay_Element_Id=A.Pay_Element_Id
+LEFT OUTER JOIN
+(SELECT EMPLOYEE_ID,EMPLOYEE_NAME ||' . '|| EMPLOYEE_INITIAL AS EMPLOYEE_NAME,DESIGNATION FROM VIEW_EMPLOYEE2)D ON D.EMPLOYEE_ID=A.EMPLOYEE_ID
+LEFT OUTER JOIN
+(SELECT OFFICE_ID,PAY_BILL_GROUP_ID,PAY_BILL_GROUP_DESC FROM HRM_PAY_BILL_GROUP_MST)F ON F.OFFICE_ID=A.ACCOUNTING_FOR_OFFICE_ID
+AND F.PAY_BILL_GROUP_ID=A.PAY_BILL_GROUP_ID
+ORDER BY LIC_BRANCH_ID,EMPLOYEE_ID]]></queryString>
+
+	<field name="PAY_BILL_GROUP_DESC" class="java.lang.String"/>
+	<field name="lic_branch_id" class="java.math.BigDecimal"/>
+	<field name="LIC_BRANCH_NAME" class="java.lang.String"/>
+	<field name="CREDIT_AC_HEAD_CODE" class="java.math.BigDecimal"/>
+	<field name="employee_id" class="java.math.BigDecimal"/>
+	<field name="EMPLOYEE_NAME" class="java.lang.String"/>
+	<field name="DESIGNATION" class="java.lang.String"/>
+	<field name="PAY_ELEMENT_VALUE" class="java.math.BigDecimal"/>
+	<field name="MONTH_LIKE" class="java.lang.String"/>
+	<field name="SALARY_MONTH" class="java.math.BigDecimal"/>
+	<field name="SALARY_YEAR" class="java.math.BigDecimal"/>
+
+	<variable name="total" class="java.math.BigDecimal" resetType="Group" resetGroup="inst" calculation="Sum">
+		<variableExpression><![CDATA[$F{PAY_ELEMENT_VALUE}]]></variableExpression>
+	</variable>
+	<variable name="grand_total" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$V{total}]]></variableExpression>
+	</variable>
+	<variable name="div_tot" class="java.math.BigDecimal" resetType="Group" resetGroup="group_id" calculation="Sum">
+		<variableExpression><![CDATA[$F{PAY_ELEMENT_VALUE}]]></variableExpression>
+	</variable>
+
+		<group  name="group_id" isStartNewPage="true" >
+			<groupExpression><![CDATA[$F{PAY_BILL_GROUP_DESC}]]></groupExpression>
+			<groupHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="39"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="662"
+						y="6"
+						width="179"
+						height="22"
+						forecolor="#5348BD"
+						key="element-7"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Division  Total (Rs) :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" pattern="#,##0.00" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="846"
+						y="6"
+						width="111"
+						height="22"
+						forecolor="#5348BD"
+						key="textField-12"
+						isRemoveLineWhenBlank="true"/>
+					<box>					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{div_tot}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="31"
+						width="980"
+						height="1"
+						forecolor="#5348BD"
+						key="line-7"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+			</band>
+			</groupFooter>
+		</group>
+		<group  name="inst" isStartNewPage="true" isReprintHeaderOnEachPage="true" >
+			<groupExpression><![CDATA[$F{LIC_BRANCH_NAME}]]></groupExpression>
+			<groupHeader>
+			<band height="144"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="53"
+						y="110"
+						width="60"
+						height="16"
+						forecolor="#5348BD"
+						key="staticText-2"/>
+					<box></box>
+					<textElement>
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[ECODE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="118"
+						y="110"
+						width="149"
+						height="16"
+						forecolor="#5348BD"
+						key="staticText-3"/>
+					<box></box>
+					<textElement>
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[EMPLOYEE NAME]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="368"
+						y="110"
+						width="87"
+						height="16"
+						forecolor="#5348BD"
+						key="staticText-4"/>
+					<box></box>
+					<textElement textAlignment="Left">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[DESIGNATION]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="589"
+						y="110"
+						width="119"
+						height="16"
+						forecolor="#5348BD"
+						key="staticText-5"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[POLICY /AC NUMBER]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="737"
+						y="110"
+						width="123"
+						height="16"
+						forecolor="#5348BD"
+						key="staticText-6"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[AMOUNT TO BE RECD]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="876"
+						y="110"
+						width="87"
+						height="16"
+						forecolor="#5348BD"
+						key="staticText-7"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Amount RECD]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="7"
+						y="110"
+						width="36"
+						height="16"
+						forecolor="#5348BD"
+						key="staticText-8"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Sl.No]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="5"
+						y="45"
+						width="101"
+						height="16"
+						forecolor="#5348BD"
+						key="element-2"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement>
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Branch      ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="5"
+						y="67"
+						width="101"
+						height="16"
+						forecolor="#5348BD"
+						key="element-3"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement>
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Account Code ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="719"
+						y="25"
+						width="41"
+						height="16"
+						forecolor="#5348BD"
+						key="element-5"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="719"
+						y="47"
+						width="41"
+						height="16"
+						forecolor="#5348BD"
+						key="element-6"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Page]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" pattern="dd/MM/yyyy" isBlankWhenNull="false" evaluationTime="Report" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="776"
+						y="25"
+						width="121"
+						height="16"
+						forecolor="#5348BD"
+						key="textField-11"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.util.Date"><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="108"
+						y="67"
+						width="360"
+						height="16"
+						forecolor="#5348BD"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[": "+$F{CREDIT_AC_HEAD_CODE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="776"
+						y="47"
+						width="120"
+						height="16"
+						forecolor="#5348BD"
+						key="textField"/>
+					<box>					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="108"
+						y="45"
+						width="360"
+						height="16"
+						forecolor="#5348BD"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[": "+$F{LIC_BRANCH_NAME}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="908"
+						height="19"
+						forecolor="#5348BD"
+						key="textField-14"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA["LIC Recovery for the month of "+""+$P{month}+" "+$P{year}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="98"
+						width="980"
+						height="1"
+						forecolor="#5348BD"
+						key="line-1"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="101"
+						width="980"
+						height="1"
+						forecolor="#5348BD"
+						key="line-2"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="133"
+						width="980"
+						height="1"
+						forecolor="#5348BD"
+						key="line-3"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="136"
+						width="980"
+						height="1"
+						forecolor="#5348BD"
+						key="line-4"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+				<staticText>
+					<reportElement
+						x="760"
+						y="47"
+						width="16"
+						height="16"
+						forecolor="#5348BD"
+						key="element-9"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="760"
+						y="25"
+						width="16"
+						height="16"
+						forecolor="#5348BD"
+						key="element-11"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="5"
+						y="25"
+						width="101"
+						height="16"
+						forecolor="#5348BD"
+						key="element-12"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement>
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Branch      ]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="108"
+						y="25"
+						width="360"
+						height="16"
+						forecolor="#5348BD"
+						key="textField-15"/>
+					<box></box>
+					<textElement>
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[": "+$F{PAY_BILL_GROUP_DESC}]]></textFieldExpression>
+				</textField>
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="30"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="662"
+						y="6"
+						width="179"
+						height="22"
+						forecolor="#5348BD"
+						key="element-8"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Branch  Total (Rs) :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" pattern="#,##0.00" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="846"
+						y="6"
+						width="111"
+						height="22"
+						forecolor="#5348BD"
+						key="textField-13"
+						isRemoveLineWhenBlank="true"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="12" isBold="true" isItalic="false" isUnderline="false" isPdfEmbedded ="false" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{total}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="1"
+						width="980"
+						height="1"
+						forecolor="#5348BD"
+						key="line-5"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="28"
+						width="980"
+						height="1"
+						forecolor="#5348BD"
+						key="line-6"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+			</band>
+			</groupFooter>
+		</group>
+		<group  name="emp" >
+			<groupExpression><![CDATA[$F{employee_id}]]></groupExpression>
+			<groupHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="0"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" pattern="#,##0.00" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="876"
+						y="-18"
+						width="81"
+						height="15"
+						forecolor="#5348BD"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{PAY_ELEMENT_VALUE}]]></textFieldExpression>
+				</textField>
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="22"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="7"
+						y="4"
+						width="36"
+						height="15"
+						forecolor="#5348BD"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="53"
+						y="4"
+						width="60"
+						height="15"
+						forecolor="#5348BD"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{employee_id}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="118"
+						y="4"
+						width="242"
+						height="15"
+						forecolor="#5348BD"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font fontName="Bitstream Charter"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{EMPLOYEE_NAME}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="368"
+						y="4"
+						width="221"
+						height="15"
+						forecolor="#5348BD"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Left">
+						<font fontName="Bitstream Charter" size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{DESIGNATION}]]></textFieldExpression>
+				</textField>
+				<subreport  isUsingCache="true">
+					<reportElement
+						x="589"
+						y="4"
+						width="278"
+						height="14"
+						key="subreport-1"/>
+					<subreportParameter  name="upto_year">
+						<subreportParameterExpression><![CDATA[$F{SALARY_YEAR}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="emp_id">
+						<subreportParameterExpression><![CDATA[$F{employee_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="upto_month">
+						<subreportParameterExpression><![CDATA[$F{SALARY_MONTH}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="month_like">
+						<subreportParameterExpression><![CDATA[$F{MONTH_LIKE}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression  class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "hrm_mp_lic_report.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

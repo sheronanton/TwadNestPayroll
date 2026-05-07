@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="slip_subReport_miss"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Portrait"
+		 pageWidth="725"
+		 pageHeight="842"
+		 columnWidth="665"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="20"
+		 bottomMargin="20"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="gpfno" isForPrompting="true" class="java.math.BigDecimal"/>
+	<parameter name="off_id" isForPrompting="true" class="java.math.BigDecimal"/>
+	<queryString><![CDATA[Select rel_mm_yyyy,
+ac_mm_yyyy,case when (TRANS_TYPE='CR' and CATEGORY='Regular') then coalesce(amount,0) end as cr_amt, case when (TRANS_TYPE='DB' and CATEGORY='Regular') then amount end as db_amt ,
+case when (TRANS_TYPE='CR' and CATEGORY='ImpReg') then coalesce(amount,0) end as imp_cr_amt, case when (TRANS_TYPE='DB' and CATEGORY='ImpReg') then amount end as imp_db_amount ,
+case when (TRANS_TYPE='CR') then 'Missing Credit' else 'Missing Debit' end as refer 
+from
+(
+SELECT a.ho_jrnl_mst_id AS HO_JRNL_MST_ID,
+JOURNAL_REF_NO,
+rel_mm_yyyy,
+coalesce(amount,0) as amount,
+TRANS_TYPE,
+CATEGORY,
+SERIAL_NO,gpf_no,ac_mm_yyyy
+FROM
+(SELECT ho_jrnl_mst_id,
+( to_char(to_date(REL_MONTH,'mm'),'mm') ||'/' ||REL_YEAR) as rel_mm_yyyy,
+AMOUNT,
+TRANS_TYPE,
+CATEGORY,
+SERIAL_NO,gpf_no
+FROM HRM_GPF_missing_CR_DB_CON
+WHERE INTEREST_CALCULATED_STATUS='Y' and gpf_no=$P{gpfno}
+)a
+LEFT OUTER JOIN
+(SELECT ho_jrnl_mst_id,
+JOURNAL_REF_NO ,to_char(JOURNAL_REF_DATE,'mm/yyyy') as ac_mm_yyyy
+FROM HRM_GPF_missing_CR_DB_MST
+WHERE PROCESS_FLOW_STATUS_ID='FR'
+)b
+ON a.ho_jrnl_mst_id=b.ho_jrnl_mst_id )aa
+
+inner join
+(SELECT SUM(INTEREST_VALUE) AS missing_interest,
+serial_no
+FROM HRM_GPF_missing_INTEREST
+WHERE PROCESS_FLOW_STATUS_ID='FR'
+
+Group By Serial_No
+)bb ON bb.serial_no=aa.serial_no]]></queryString>
+
+	<field name="REL_MM_YYYY" class="java.lang.String"/>
+	<field name="AC_MM_YYYY" class="java.lang.String"/>
+	<field name="CR_AMT" class="java.math.BigDecimal"/>
+	<field name="DB_AMT" class="java.math.BigDecimal"/>
+	<field name="IMP_CR_AMT" class="java.math.BigDecimal"/>
+	<field name="IMP_DB_AMOUNT" class="java.math.BigDecimal"/>
+	<field name="REFER" class="java.lang.String"/>
+
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="10"
+						y="-18"
+						width="142"
+						height="15"
+						key="staticText-1"/>
+					<box></box>
+					<textElement textAlignment="Left">
+						<font pdfFontName="Helvetica" size="10" isBold="false" isUnderline="true"/>
+					</textElement>
+				<text><![CDATA[Missing Interest]]></text>
+				</staticText>
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="21"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="57"
+						y="2"
+						width="39"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font size="8"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{AC_MM_YYYY}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="2"
+						width="55"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="8"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CR_AMT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="101"
+						y="2"
+						width="45"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font size="8"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{REL_MM_YYYY}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="380"
+						y="2"
+						width="61"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="8"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{DB_AMT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="7"
+						y="2"
+						width="50"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$P{off_id}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="483"
+						y="2"
+						width="44"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_CR_AMT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="527"
+						y="2"
+						width="61"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font size="8"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_DB_AMOUNT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="588"
+						y="2"
+						width="77"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Left">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{REFER}]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="hrm_pay_slip_earn_black_7th"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Portrait"
+		 pageWidth="595"
+		 pageHeight="842"
+		 columnWidth="595"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="emp_id" isForPrompting="true" class="java.math.BigDecimal"/>
+	<parameter name="year" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="month" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="img" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="pay_process_id" isForPrompting="true" class="java.math.BigDecimal"/>
+	<queryString><![CDATA[SELECT case when (paystatus=7) THEN (case when (MST.Pay_Element_Id='E01') THEN  PAY_ELEMENT_NAME ELSE Pay_Element_Short_Name END ) ELSE Pay_Element_Short_Name END AS "PAY_ELEMENT_SHORT_NAME1",
+
+  pay_element_value                                                                                                         AS "PAY_VALUE",
+  mst.Pay_Element_Id ,
+  case when (MST.Pay_Element_Id='E05') then '( @ '
+  ||DA_RATE
+  ||' % )' else ' ' end  as "DA_RATE" ,
+  paystatus
+FROM
+  (SELECT pay_element_value,
+    pay_element_id
+  FROM hrm_pay_emp_earnings_trn
+  WHERE employee_id     =$P{emp_id}::int
+  AND salary_process_id =$P{pay_process_id}::int
+  AND pay_element_value!=0
+  )mst
+LEFT OUTER JOIN
+  (SELECT Pay_Element_Short_Name,
+    PAY_ELEMENT_NAME,
+    Pay_Element_Id
+  FROM Hrm_Pay_Elements_Mst
+  )ele
+ON ele.pay_element_id=mst.pay_element_id
+LEFT OUTER JOIN
+  (SELECT hrm_pay_get_da_rate_reg_bill1($P{year}::int,$P{month}::int,$P{emp_id}::int) AS DA_RATE,
+    1                                                                  AS das,
+    hrm_pay_get_emp_status($P{emp_id}::int)                                 AS paystatus
+
+  )dareg
+ON dareg.das=1
+ORDER BY Pay_Element_Id]]></queryString>
+
+	<field name="PAY_ELEMENT_SHORT_NAME1" class="java.lang.String"/>
+	<field name="PAY_VALUE" class="java.math.BigDecimal"/>
+	<field name="pay_element_id" class="java.lang.String"/>
+	<field name="DA_RATE" class="java.lang.String"/>
+	<field name="paystatus" class="java.lang.Integer"/>
+
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="26"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="2"
+						y="0"
+						width="77"
+						height="19"
+						forecolor="#140606"
+						key="staticText-5"/>
+					<box leftPadding="2" rightPadding="2"></box>
+					<textElement>
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Earnings]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="165"
+						y="0"
+						width="100"
+						height="19"
+						forecolor="#140606"
+						key="staticText-6"/>
+					<box leftPadding="2" rightPadding="2"></box>
+					<textElement textAlignment="Center">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Amount]]></text>
+				</staticText>
+				<image  evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						mode="Transparent"
+						x="207"
+						y="11"
+						width="10"
+						height="10"
+						forecolor="#18802E"
+						backcolor="#DFEAD7"
+						key="image-1"/>
+					<box></box>
+					<graphicElement stretchType="NoStretch"/>
+					<imageExpression class="java.lang.String"><![CDATA[$P{img}+"rupeessymbol.jpg"]]></imageExpression>
+				</image>
+				<staticText>
+					<reportElement
+						x="193"
+						y="4"
+						width="12"
+						height="20"
+						forecolor="#140606"
+						key="staticText-7"/>
+					<box leftPadding="2" rightPadding="2"></box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[(]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="215"
+						y="4"
+						width="12"
+						height="20"
+						forecolor="#140606"
+						key="staticText-8"/>
+					<box leftPadding="2" rightPadding="2"></box>
+					<textElement verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[)]]></text>
+				</staticText>
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="18"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="128"
+						y="1"
+						width="97"
+						height="15"
+						forecolor="#140606"
+						key="textField"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{PAY_VALUE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="2"
+						y="1"
+						width="116"
+						height="15"
+						forecolor="#140606"
+						key="textField"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica" size="10" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{PAY_ELEMENT_SHORT_NAME1} +" "+$F{DA_RATE}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="118"
+						y="1"
+						width="11"
+						height="15"
+						forecolor="#0E0404"
+						key="staticText-3"/>
+					<box></box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" size="10"/>
+					</textElement>
+				<text><![CDATA[:]]></text>
+				</staticText>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

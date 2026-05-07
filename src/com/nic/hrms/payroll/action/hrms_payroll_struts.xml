@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC "-//Apache Software Foundation//DTD Struts Configuration 2.0//EN"
+        "http://struts.apache.org/dtds/struts-2.0.dtd">
+        <struts>
+        <!-- Constants -->
+    <constant name="struts.devMode" value="true"/>
+    <constant name="struts.i18n.encoding" value="UTF-8"/>
+    <constant name="struts.action.extension" value="html"/>
+    <constant name="struts.objectFactory" value="spring"/>
+    <constant name="struts.custom.i18n.resources" value="ApplicationResources,errors"/>
+    <constant name="struts.multipart.maxSize" value="2097152"/>
+    <constant name="struts.ui.theme" value="css_xhtml"/>
+    <constant name="struts.codebehind.pathPrefix" value="/WEB-INF/pages/"/>
+    <constant name="struts.enable.SlashesInActionNames" value="true"/>
+
+    <!-- Configuration for the default package. -->
+    <package name="default1" namespace="/" extends="struts-default">
+    
+ 
+   
+    
+      <action name="Surrender_details_updation_*" class="action_surrender" method="{1}">  
+       <result name="input">/org/hrms/payroll/jsp/Hrm_pay_emp_surrender_sanction_updation.jsp</result>    
+        <result name="success">/org/hrms/payroll/jsp/Hrm_pay_emp_surrender_sanction_updation.jsp</result>
+      </action>
+    
+   
+       <action name="Surrender_Process_*" class="action_Process" method="{1}">  
+       <result name="input">/org/hrms/payroll/jsp/Hrm_pay_emp_associate_process.jsp</result>    
+        <result name="success">/org/hrms/payroll/jsp/Hrm_pay_emp_associate_process.jsp</result>
+      </action>
+    
+    
+          <action name="Encashment_Details_*" class="action_Encashment" method="{1}">  
+        <result name="input">/org/hrms/payroll/jsp/Hrm_pay_emp_associate_process.jsp</result>    
+        <result name="success">/org/hrms/payroll/jsp/Hrm_pay_emp_associate_process.jsp</result>
+           </action>
+    
+    
+    
+        <action name="Surrender_details_validation_*" class="action_surrender_val" method="{1}">  
+			 <result name="input">/org/hrms/payroll/jsp/Hrm_pay_emp_surrender_sanction_validation.jsp</result>  
+			 <result name="success">/org/hrms/payroll/jsp/Hrm_pay_emp_surrender_sanction_validation.jsp</result>
+		</action>
+    
+            <action name="BasicDetails_*" class="action_basicdetails" method="{1}">  			
+			 <result name="success">/org/hrms/payroll/jsp/Hrm_Pay_Emp_LPC_Details.jsp</result>
+		</action>
+    
+            <action name="hrm_pay_band_deails_*" class="action_payband_details" method="{1}"> 
+              <result name="input">/org/hrms/payroll/jsp/Hrm_pay_emp_revised_pay_fixation.jsp</result>   			
+			 <result name="success">/org/hrms/payroll/jsp/Hrm_pay_emp_revised_pay_fixation.jsp</result>
+		</action>
+    
+    
+    
+    
+    
+        
+        </package>
+        </struts>

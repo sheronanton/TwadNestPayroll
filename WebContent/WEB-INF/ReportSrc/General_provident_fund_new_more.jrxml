@@ -1,0 +1,1512 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="General_provident_fund_new_more"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Portrait"
+		 pageWidth="765"
+		 pageHeight="842"
+		 columnWidth="705"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="20"
+		 bottomMargin="20"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="gpfno" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="nominee" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="fin_year" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="nominee1" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="heading" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="from" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="to" isForPrompting="true" class="java.lang.String"/>
+	<queryString><![CDATA[select * from
+(
+select * from
+( 
+select  c.gpfno_1,c.EMP_NAME,c.DESIG,c.DOB,c.open_bal,c.deposit,c.interest,case when c.withdraw=0 then null else c.withdraw end as withdraw ,c.closing_bal,c.total,c.cum_cb,d.sl_DIVN_CD,d.sl_ACCT_MMYY,case when d.sl_SUB_AMT=0 then null else sl_SUB_AMT end  as sl_SUB_AMT,case when d.sl_SUB_AR_AMT=0 then null else sl_SUB_AR_AMT end as arrear,
+case when (d.sl_AR_INS_NO is null or d.sl_AR_INS_NO =0) and (d.sl_AR_INS_TOT is null or  d.sl_AR_INS_NO =0) then ''  when d.sl_AR_INS_NO =0 and d.sl_AR_INS_TOT = 0 then ''
+     else d.sl_AR_INS_NO||'/'||d.sl_AR_INS_TOT end  as Inst_no,case when d.sl_REF_AMT=0 then null else d.sl_REF_AMT end  as refund,
+case when (d.sl_REF_INS_NO is null or d.sl_REF_INS_NO=0) and (d.sl_REF_INS_TO is null or d.sl_REF_INS_TO=0)  then '' when d.sl_REF_INS_NO =0 and (d.sl_REF_INS_TO = 0  or d.sl_REF_INS_TO is null) then ''
+else
+ d.sl_REF_INS_NO||'/'||d.sl_REF_INS_TO end as ref_inst_no,d.sl_REL_MMYY,case when d.sl_ADV_AMT=0 then null else d.sl_ADV_AMT end  as sl_ADV_AMT,d.sl_ADV_TYP,d.sl_CON_AMT,d.sl_NO_INST,d.sl_INST_AMT,case when d.sl_AMOUNT=0 then null else sl_AMOUNT end as sl_AMOUNT ,case when d.sl_WITHDRAW=0 then null else sl_WITHDRAW end as sl_WITHDRAW,d.sl_SPLIND
+ 
+from
+(
+select a.gpfno_1,a.EMP_NAME,a.DESIG,a.DOB,b.OB as open_bal,b.TOT_DEP,b.TOT_WITH as withdraw ,b.JINT,b.TOT_RECOV,b.CUM_CB as closing_bal,b.TOT_INT,b.deposit,b.interest,b.total,b.cum_cb  from
+(
+select * from
+(
+select case when (length(GPF_NO)=4) then '0'||gpf_no else case when  (length(GPF_NO)=3) then '00'||gpf_no else ''||gpf_no end end  as gpfno_1,EMPLOYEE_INITIAL||'.'||employee_name as EMP_NAME,to_char(DATE_OF_BIRTH,'dd/mm/yy') as dob,employee_id,EMPLOYEE_INITIAL from hrm_mst_employees where gpf_no =$P{gpfno}
+)aa
+left outer join
+         (select employee_id as empid,designation_id ,office_id from hrm_emp_current_posting)bb
+         on aa.employee_id=bb.empid
+         left outer join
+         (select designation_id as desig1,DESIGNATION as desig from hrm_mst_designations)ff
+         on ff.desig1=bb.designation_id
+)a
+left outer join
+(
+select GPFNO as gpfno,OB,case when TOT_DEP=0 then null else TOT_DEP end as TOT_DEP ,case when TOT_WITH=0 then null else TOT_WITH end as TOT_WITH ,JINT,TOT_RECOV,TOT_INT,(TOT_DEP+TOT_RECOV) as deposit,(JINT+TOT_INT) as interest,
+(ob+TOT_DEP+TOT_RECOV+JINT+TOT_INT) as total,(ob+TOT_DEP+TOT_RECOV+JINT+TOT_INT)-(TOT_WITH)as cum_cb from reg_bal where fin_year like $P{fin_year}
+)b
+on a.gpfno_1=b.gpfno
+)c
+left outer join
+(
+select DIVN_CD as sl_DIVN_CD,ACCT_MMYY as sl_ACCT_MMYY,GPFNO as sl_GPFNO,
+SUB_AMT as sl_SUB_AMT,SUB_AR_AMT as sl_SUB_AR_AMT,AR_INS_NO as sl_AR_INS_NO,
+AR_INS_TOT as sl_AR_INS_TOT,REF_AMT as sl_REF_AMT,REF_INS_NO as sl_REF_INS_NO,
+REF_INS_TO as sl_REF_INS_TO,REL_MMYY as sl_REL_MMYY, ADV_AMT as sl_ADV_AMT,
+ADV_TYP as sl_ADV_TYP,CON_AMT as sl_CON_AMT,NO_INST as sl_NO_INST,INST_AMT as sl_INST_AMT,
+AMOUNT as sl_AMOUNT,WITHDRAW as sl_WITHDRAW,SPLIND as sl_SPLIND from slippr where fin_year like $P{fin_year}order by splind desc,substr(ACCT_MMYY,4,4),substr(ACCT_MMYY,1,2)
+)d
+on c.gpfno_1=d.sl_gpfno
+)g
+left outer join
+(
+select GPFNO as GPFNO ,case when OB=0 then null else OB  end as imp_open_bal,case when TOT_DEP=0 then null else TOT_DEP end as TOT_DEP,case when (TOT_WITH=0) then null else TOT_WITH  end as imp_tot_with,JINT,TOT_RECOV,case when ((ob+JINT+TOT_INT+(TOT_DEP+TOT_RECOV)-TOT_WITH) =0) and TOT_WITH=0   then null else (ob+JINT+TOT_INT+(TOT_DEP+TOT_RECOV)-TOT_WITH) end as clos_ob_imp,TOT_INT,case when (TOT_DEP+TOT_RECOV=0) then null else TOT_DEP+TOT_RECOV  end  as imp_deposit,case when (JINT+TOT_INT)=0 then null else (JINT+TOT_INT) end  as imp_interest,
+case when ((ob+JINT+TOT_INT+(TOT_DEP+TOT_RECOV))=0 )
+ then null else (ob+JINT+TOT_INT+(TOT_DEP+TOT_RECOV)) end as imp_total from imp_bal where fin_year like $P{fin_year}
+)h
+on g.gpfno_1=h.gpfno
+)i
+left outer join
+(
+select GPFNO as GPFNO,case when OB=0 then null else OB end  as imp_open_bal_2003,TOT_DEP,case when (TOT_WITH=0) then null else TOT_WITH  end  as tot_with2003,JINT,TOT_RECOV,case when ((ob+JINT+TOT_INT+(TOT_DEP+TOT_RECOV)-TOT_WITH) =0) and TOT_WITH=0  then null else (ob+JINT+TOT_INT+(TOT_DEP+TOT_RECOV)-TOT_WITH) end as clos_ob_imp_2003,TOT_INT,case when (TOT_DEP+TOT_RECOV=0) then null else TOT_DEP+TOT_RECOV end  as imp_deposit_2003,case when (JINT+TOT_INT)=0 then null else (JINT+TOT_INT) end as imp_interest_2003,
+case when (ob+JINT+TOT_INT+(TOT_DEP+TOT_RECOV))=0 
+ then null else (ob+JINT+TOT_INT+(TOT_DEP+TOT_RECOV)) end  as imp_total_2003 from imp_bal2003 where fin_year like $P{fin_year}
+)j
+on i.gpfno_1=j.gpfno]]></queryString>
+
+	<field name="GPFNO_1" class="java.lang.String"/>
+	<field name="EMP_NAME" class="java.lang.String"/>
+	<field name="DESIG" class="java.lang.String"/>
+	<field name="DOB" class="java.lang.String"/>
+	<field name="OPEN_BAL" class="java.lang.Double"/>
+	<field name="DEPOSIT" class="java.math.BigDecimal"/>
+	<field name="INTEREST" class="java.math.BigDecimal"/>
+	<field name="WITHDRAW" class="java.math.BigDecimal"/>
+	<field name="CLOSING_BAL" class="java.math.BigDecimal"/>
+	<field name="TOTAL" class="java.math.BigDecimal"/>
+	<field name="CUM_CB" class="java.math.BigDecimal"/>
+	<field name="SL_DIVN_CD" class="java.lang.String"/>
+	<field name="SL_ACCT_MMYY" class="java.lang.String"/>
+	<field name="SL_SUB_AMT" class="java.math.BigDecimal"/>
+	<field name="ARREAR" class="java.math.BigDecimal"/>
+	<field name="INST_NO" class="java.lang.String"/>
+	<field name="REFUND" class="java.math.BigDecimal"/>
+	<field name="REF_INST_NO" class="java.lang.String"/>
+	<field name="SL_REL_MMYY" class="java.lang.String"/>
+	<field name="SL_ADV_AMT" class="java.math.BigDecimal"/>
+	<field name="SL_ADV_TYP" class="java.lang.String"/>
+	<field name="SL_CON_AMT" class="java.lang.Double"/>
+	<field name="SL_NO_INST" class="java.lang.Double"/>
+	<field name="SL_INST_AMT" class="java.lang.Double"/>
+	<field name="SL_AMOUNT" class="java.math.BigDecimal"/>
+	<field name="SL_WITHDRAW" class="java.math.BigDecimal"/>
+	<field name="SL_SPLIND" class="java.lang.String"/>
+	<field name="GPFNO" class="java.lang.String"/>
+	<field name="IMP_OPEN_BAL" class="java.math.BigDecimal"/>
+	<field name="TOT_DEP" class="java.math.BigDecimal"/>
+	<field name="IMP_TOT_WITH" class="java.math.BigDecimal"/>
+	<field name="JINT" class="java.lang.Double"/>
+	<field name="TOT_RECOV" class="java.lang.Double"/>
+	<field name="CLOS_OB_IMP" class="java.math.BigDecimal"/>
+	<field name="TOT_INT" class="java.lang.Double"/>
+	<field name="IMP_DEPOSIT" class="java.math.BigDecimal"/>
+	<field name="IMP_INTEREST" class="java.math.BigDecimal"/>
+	<field name="IMP_TOTAL" class="java.math.BigDecimal"/>
+	<field name="IMP_OPEN_BAL_2003" class="java.math.BigDecimal"/>
+	<field name="TOT_WITH2003" class="java.math.BigDecimal"/>
+	<field name="CLOS_OB_IMP_2003" class="java.math.BigDecimal"/>
+	<field name="IMP_DEPOSIT_2003" class="java.math.BigDecimal"/>
+	<field name="IMP_INTEREST_2003" class="java.math.BigDecimal"/>
+	<field name="IMP_TOTAL_2003" class="java.math.BigDecimal"/>
+
+	<variable name="subscript_tot" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{SL_SUB_AMT}]]></variableExpression>
+	</variable>
+	<variable name="refund_total" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{REFUND}]]></variableExpression>
+	</variable>
+	<variable name="arrear_total" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{ARREAR}]]></variableExpression>
+	</variable>
+	<variable name="withdraw_tot" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{SL_ADV_AMT}]]></variableExpression>
+	</variable>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="107"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="91"
+						y="-1"
+						width="500"
+						height="23"
+						forecolor="#CC3300"
+						key="staticText-1"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica-Bold" size="16" isBold="true"/>
+					</textElement>
+				<text><![CDATA[TAMILNADU WATER SUPPLY AND DRAINAGE BOARD]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="160"
+						y="22"
+						width="346"
+						height="17"
+						forecolor="#CC3300"
+						key="staticText-2"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[31,Kamarajar Salai,Chepauk, Chennai -600 005]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="76"
+						y="62"
+						width="46"
+						height="21"
+						forecolor="#CC3300"
+						key="staticText-4"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[GPF NO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="76"
+						y="85"
+						width="84"
+						height="19"
+						forecolor="#CC3300"
+						key="staticText-5"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[DATE OF BIRTH]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="237"
+						y="62"
+						width="41"
+						height="21"
+						forecolor="#CC3300"
+						key="staticText-6"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[NAME]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="474"
+						y="62"
+						width="117"
+						height="21"
+						forecolor="#CC3300"
+						key="staticText-7"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[Rate of Interest:8%.pa.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="475"
+						y="86"
+						width="117"
+						height="19"
+						forecolor="#CC3300"
+						key="staticText-8"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[(Amount in Rupees)]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="124"
+						y="62"
+						width="62"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{GPFNO_1}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="278"
+						y="62"
+						width="100"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{EMP_NAME}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="165"
+						y="85"
+						width="100"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{DOB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="107"
+						y="39"
+						width="464"
+						height="18"
+						forecolor="#CC3300"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{heading}]]></textFieldExpression>
+				</textField>
+			</band>
+		</title>
+		<pageHeader>
+			<band height="29"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="14"
+						y="2"
+						width="49"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-9"/>
+					<box leftPadding="3">					<topPen lineWidth="0.75" lineStyle="Solid"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Divn. Code]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="63"
+						y="2"
+						width="44"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-10"/>
+					<box leftPadding="3">					<pen lineWidth="0.0" lineStyle="Solid"/>
+					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Acct. Month]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="107"
+						y="2"
+						width="44"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-11"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Rel. Month]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="151"
+						y="15"
+						width="65"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-12"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Subscription]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="213"
+						y="15"
+						width="54"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-13"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Refund]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="267"
+						y="15"
+						width="40"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-14"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Inst. No]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="306"
+						y="15"
+						width="40"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-15"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Arrear]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="346"
+						y="15"
+						width="40"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-16"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Inst. No]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="386"
+						y="15"
+						width="64"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-17"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[With Drawal]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="450"
+						y="15"
+						width="40"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-18"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica" size="10" isBold="false"/>
+					</textElement>
+				<text><![CDATA[Type]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="489"
+						y="15"
+						width="45"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-19"/>
+					<box>					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Credit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="534"
+						y="15"
+						width="61"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-20"/>
+					<box>					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Debit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="594"
+						y="2"
+						width="78"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-21"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Reference]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="139"
+						y="-4"
+						width="0"
+						height="0"
+						forecolor="#CC3300"
+						key="staticText-22"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[Static Text]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="151"
+						y="2"
+						width="339"
+						height="13"
+						forecolor="#CC3300"
+						key="staticText-23"/>
+					<box>					<pen lineWidth="1.0" lineStyle="Solid"/>
+					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[G.P. F.(REGULAR)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="489"
+						y="2"
+						width="106"
+						height="13"
+						forecolor="#CC3300"
+						key="staticText-24"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[IMPOUNDED]]></text>
+				</staticText>
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="15"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="14"
+						y="0"
+						width="49"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{SL_DIVN_CD}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="64"
+						y="0"
+						width="43"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{SL_ACCT_MMYY}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="107"
+						y="0"
+						width="44"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{SL_REL_MMYY}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="151"
+						y="0"
+						width="62"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{SL_SUB_AMT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="213"
+						y="0"
+						width="52"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REFUND}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="346"
+						y="0"
+						width="40"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{INST_NO}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="526"
+						y="0"
+						width="69"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{SL_WITHDRAW}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="450"
+						y="0"
+						width="40"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{SL_ADV_TYP}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="265"
+						y="0"
+						width="42"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{REF_INST_NO}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="307"
+						y="0"
+						width="39"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{ARREAR}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="596"
+						y="0"
+						width="76"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{SL_SPLIND}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="386"
+						y="-1"
+						width="65"
+						height="16"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{SL_ADV_AMT}]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<lastPageFooter>
+			<band height="356"  isSplitAllowed="true" >
+				<rectangle>
+					<reportElement
+						x="14"
+						y="6"
+						width="670"
+						height="18"
+						forecolor="#CC3300"
+						backcolor="#CC3300"
+						key="rectangle-1"
+						positionType="Float"/>
+					<graphicElement stretchType="NoStretch"/>
+				</rectangle>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="250"
+						y="6"
+						width="205"
+						height="18"
+						forecolor="#CC3300"
+						backcolor="#FFFFFF"
+						key="staticText-25"
+						positionType="Float"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica-Bold" size="14" isBold="true"/>
+					</textElement>
+				<text><![CDATA[CONSOLIDATED STATEMENT]]></text>
+				</staticText>
+				<elementGroup><!--  Start: 1 !-->
+				<staticText>
+					<reportElement
+						x="14"
+						y="25"
+						width="246"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-26"
+						positionType="Float"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica" size="11" isBold="false"/>
+					</textElement>
+				<text><![CDATA[PARTICULARS]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="260"
+						y="25"
+						width="142"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-27"
+						positionType="Float"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font size="11"/>
+					</textElement>
+				<text><![CDATA[   GPF (Regular)   ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="402"
+						y="25"
+						width="146"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-28"
+						positionType="Float"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font size="11"/>
+					</textElement>
+				<text><![CDATA[            GPF (imp) V PCA                ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="548"
+						y="25"
+						width="136"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-29"
+						positionType="Float"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Left">
+						<font size="11"/>
+					</textElement>
+				<text><![CDATA[GPF(imp-2003)VI PCA  ]]></text>
+				</staticText>
+				</elementGroup><!-- End 1 !-->
+				<line direction="TopDown">
+					<reportElement
+						x="260"
+						y="52"
+						width="1"
+						height="172"
+						forecolor="#CC3300"
+						key="line-1"
+						positionType="Float"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="547"
+						y="52"
+						width="1"
+						height="172"
+						forecolor="#CC3300"
+						key="line-2"
+						positionType="Float"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="14"
+						y="52"
+						width="0"
+						height="173"
+						forecolor="#CC3300"
+						key="line-4"
+						positionType="Float"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<elementGroup><!--  Start: 2 !-->
+				<staticText>
+					<reportElement
+						x="31"
+						y="70"
+						width="29"
+						height="25"
+						forecolor="#CC3300"
+						key="staticText-31"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9" isUnderline="true"/>
+					</textElement>
+				<text><![CDATA[ADD:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="60"
+						y="97"
+						width="96"
+						height="18"
+						forecolor="#CC3300"
+						key="staticText-32"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<text><![CDATA[DEPOSIT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="60"
+						y="119"
+						width="96"
+						height="13"
+						forecolor="#CC3300"
+						key="staticText-33"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<text><![CDATA[INTEREST]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="26"
+						y="136"
+						width="51"
+						height="16"
+						forecolor="#CC3300"
+						key="staticText-34"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<text><![CDATA[TOTAL]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="31"
+						y="152"
+						width="68"
+						height="22"
+						forecolor="#CC3300"
+						key="staticText-35"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9" isUnderline="true"/>
+					</textElement>
+				<text><![CDATA[DEDUCT:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="49"
+						y="175"
+						width="125"
+						height="20"
+						forecolor="#CC3300"
+						key="staticText-36"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<text><![CDATA[WITHDRAWAL]]></text>
+				</staticText>
+				</elementGroup><!-- End 2 !-->
+				<line direction="TopDown">
+					<reportElement
+						x="14"
+						y="224"
+						width="670"
+						height="0"
+						forecolor="#CC3300"
+						key="line-6"
+						positionType="Float"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<elementGroup><!--  Start: 3 !-->
+				<staticText>
+					<reportElement
+						x="20"
+						y="233"
+						width="276"
+						height="20"
+						forecolor="#CC3300"
+						key="staticText-38"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Name of the  Nominee and relationship to the subscriber :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="22"
+						y="278"
+						width="43"
+						height="18"
+						forecolor="#CC3300"
+						key="staticText-39"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Date :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="26"
+						y="314"
+						width="47"
+						height="22"
+						forecolor="#CC3300"
+						key="staticText-40"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Left">
+						<font/>
+					</textElement>
+				<text><![CDATA[ Place :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="450"
+						y="280"
+						width="227"
+						height="50"
+						forecolor="#CC3300"
+						key="staticText-41"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[     ADMINISTRATIVE OFFICE CUM
+ASSISTANT SECRETARY (GPF) INCHARGE
+     TWAD Board /Chennai -5]]></text>
+				</staticText>
+				</elementGroup><!-- End 3 !-->
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="280"
+						y="55"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[$F{OPEN_BAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="281"
+						y="94"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{DEPOSIT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="281"
+						y="114"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{INTEREST}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="281"
+						y="169"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{WITHDRAW}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="282"
+						y="134"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOTAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="424"
+						y="55"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_OPEN_BAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="424"
+						y="113"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_INTEREST}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="424"
+						y="133"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_TOTAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="563"
+						y="133"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_TOTAL_2003}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="564"
+						y="112"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_INTEREST_2003}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="565"
+						y="204"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CLOS_OB_IMP_2003}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="564"
+						y="55"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_OPEN_BAL_2003}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="282"
+						y="203"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CUM_CB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="425"
+						y="204"
+						width="100"
+						height="18"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CLOS_OB_IMP}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="683"
+						y="52"
+						width="0"
+						height="172"
+						forecolor="#CC3300"
+						key="line-9"
+						positionType="Float"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="402"
+						y="52"
+						width="0"
+						height="172"
+						forecolor="#CC3300"
+						key="line-11"
+						positionType="Float"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="295"
+						y="232"
+						width="222"
+						height="21"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{nominee}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="523"
+						y="227"
+						width="79"
+						height="16"
+						key="staticText-43"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[CHECKED]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="424"
+						y="94"
+						width="100"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_DEPOSIT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="564"
+						y="170"
+						width="100"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOT_WITH2003}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="425"
+						y="169"
+						width="100"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_TOT_WITH}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="563"
+						y="93"
+						width="100"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_DEPOSIT_2003}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="26"
+						y="341"
+						width="554"
+						height="15"
+						forecolor="#4D5CB7"
+						key="staticText-44"/>
+					<box></box>
+					<textElement>
+						<font fontName="SansSerif" pdfFontName="Helvetica" size="10" isBold="false"/>
+					</textElement>
+				<text><![CDATA[*  This Report is Not Authenticated ]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="26"
+						y="252"
+						width="528"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{nominee1}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="22"
+						y="52"
+						width="225"
+						height="18"
+						forecolor="#CC3300"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{from}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="22"
+						y="204"
+						width="225"
+						height="18"
+						forecolor="#CC3300"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{to}]]></textFieldExpression>
+				</textField>
+			</band>
+		</lastPageFooter>
+		<summary>
+			<band height="22"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="63"
+						y="4"
+						width="61"
+						height="15"
+						key="staticText-42"
+						positionType="Float"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<text><![CDATA[ Total :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="151"
+						y="4"
+						width="63"
+						height="15"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{subscript_tot}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="216"
+						y="4"
+						width="50"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{refund_total}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="303"
+						y="4"
+						width="44"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{arrear_total}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="386"
+						y="4"
+						width="67"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{withdraw_tot}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="14"
+						y="1"
+						width="658"
+						height="3"
+						key="line-10"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="14"
+						y="19"
+						width="658"
+						height="2"
+						key="line-12"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+			</band>
+		</summary>
+</jasperReport>

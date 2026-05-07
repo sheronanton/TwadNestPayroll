@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="pay_bill_deduction_value"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="1080"
+		 pageHeight="864"
+		 columnWidth="1020"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="emp_id" isForPrompting="true" class="java.math.BigDecimal"/>
+	<parameter name="unit_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="office_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="month" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="year" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="pay_process_id" isForPrompting="true" class="java.lang.Integer"/>
+	<queryString><![CDATA[Select 
+caption.Pay_Element_Id,Pay_Element_Short_Name,Decode(PAY_ELEMENT_VALUE,Null,0,PAY_ELEMENT_VALUE)As Pay_Ele_Val,Employee_Id,
+decode(instalment,'0/0',null,instalment) as instalment
+From
+
+(Select Employee_Id,Pay_Element_Id,Pay_Element_Value,Current_Inst_No|| '/' || Total_No_Instalments As Instalment From Hrm_Pay_Emp_Recovery_View Where Accounting_Unit_Id=$P{unit_id} And Accounting_For_Office_Id=$P{office_id} and pay_process_id=$P{pay_process_id} And Salary_Year=$P{year} And Salary_Month=$P{month} And Employee_Id=$P{emp_id})Mst
+Right Outer Join
+(
+Select Pay_Element_Id,Pay_Element_Short_Name From Hrm_Pay_Elements_Mst 
+Where Pay_Element_Type_Id='D' And (Pay_Element_Id Not Between 'D91' And 'D95')  
+Union
+(
+Select 
+ms.PAY_ELEMENT_ID,Pay_Element_Short_Name
+From
+(Select Pay_Element_Id From Hrm_Pay_Elements_Mst Where  Pay_Element_Type_Id='D' And (Pay_Element_Id  Between 'D91' And 'D95') )ms
+Join
+(select PAY_ELEMENT_ID,PAY_ELEMENT_CAPTION_SHORT as Pay_Element_Short_Name from HRM_PAY_OFF_SPECIFIC_CAPTION where SALARY_YEAR=$P{year} and SALARY_MONTH=$P{month} and ACCOUNTING_FOR_OFFICE_ID=$P{office_id} and ACCOUNTING_UNIT_ID=$P{unit_id})cap on cap.PAY_ELEMENT_ID=ms.PAY_ELEMENT_ID
+)
+)Caption On Caption.Pay_Element_Id=Mst.Pay_Element_Id
+order by Employee_Id,Pay_Element_Id]]></queryString>
+
+	<field name="PAY_ELEMENT_ID" class="java.lang.String"/>
+	<field name="PAY_ELEMENT_SHORT_NAME" class="java.lang.String"/>
+	<field name="PAY_ELE_VAL" class="java.math.BigDecimal"/>
+	<field name="EMPLOYEE_ID" class="java.math.BigDecimal"/>
+	<field name="INSTALMENT" class="java.lang.String"/>
+
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="9"  isSplitAllowed="true" >
+				<crosstab >
+					<reportElement
+						x="-30"
+						y="1"
+						width="1049"
+						height="7"
+						key="crosstab-1"
+						isRemoveLineWhenBlank="true"
+						isPrintInFirstWholeBand="true"/>
+					<crosstabHeaderCell>						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabHeaderCell>					<rowGroup name="PAGE_NUMBER" width="0">
+						<bucket>
+							<bucketExpression class="java.lang.Integer"><![CDATA[$V{PAGE_NUMBER}]]></bucketExpression>
+						</bucket>
+					</rowGroup>
+					<columnGroup name="PAY_ELEMENT_ID" height="0" headerPosition="Center">
+						<bucket>
+							<bucketExpression class="java.lang.String"><![CDATA[$F{PAY_ELEMENT_ID}]]></bucketExpression>
+						</bucket>
+					</columnGroup>
+
+					<measure name="PAY_ELE_VAL_Nothing" class="java.math.BigDecimal">
+						<measureExpression><![CDATA[$F{PAY_ELE_VAL}]]></measureExpression>
+					</measure>
+					<measure name="inst" class="java.lang.String">
+						<measureExpression><![CDATA[$F{INSTALMENT}]]></measureExpression>
+					</measure>
+					<crosstabCell width="56" height="19">
+						<cellContents mode="Transparent">
+					<box></box>
+				<textField isStretchWithOverflow="false" pattern="###0.00;-###0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="37"
+						height="11"
+						forecolor="#BF0CB3"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="8"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{PAY_ELE_VAL_Nothing}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="8"
+						width="37"
+						height="11"
+						forecolor="#766A21"
+						key="textField"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="8"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{inst}]]></textFieldExpression>
+				</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="50" height="19" columnTotalGroup="PAY_ELEMENT_ID">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="56" height="0" rowTotalGroup="PAGE_NUMBER">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="50" height="0" rowTotalGroup="PAGE_NUMBER" columnTotalGroup="PAY_ELEMENT_ID">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<whenNoDataCell>						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</whenNoDataCell>					</crosstab>
+			</band>
+		</summary>
+</jasperReport>

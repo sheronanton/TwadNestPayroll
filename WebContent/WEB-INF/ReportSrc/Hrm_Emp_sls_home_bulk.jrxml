@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="Hrm_Emp_sls_home_bulk"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="842"
+		 pageHeight="595"
+		 columnWidth="842"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="year" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="office_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="SUBREPORT_DIR" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA["/home/twad/FROM BACKUP/TWAD REPORTS/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="emp_id" isForPrompting="true" class="java.lang.String"/>
+	<queryString><![CDATA[SELECT 
+cast(MST.EMPLOYEE_ID as varchar(20)) as EMPLOYEE_ID,mst.employee_id as empid,  EMP_NAME,  DESIGNATION,  OFFICE_NAME,  OFFICE_LEVEL_ID,  CITY_TOWN_NAME,  PAY_BAND,GRADEPAY AS GRADE_PAY ,
+NO_OF_DAYS_ENCASHED, SAN_PROCEEDINGS_NO || ' DT '|| SAN_PROCEEDINGS_DATE AS PRESINDING,PRESIDING_OFFICER_NAME,
+PRESIDING_OFFICER_DESIG,SLS_DATE, Pay, Da, Hra, Cca,TOT,  Sls_Pay,  SLS_DA,  SLS_HRA,  SLS_CCA,SLS_TOT,SLS_YEAR,ROUND((TOT/30)+0.4,0) AS PER_DAY,DARATE
+
+FROM 
+(SELECT SLS_SANCTION_ID,EMPLOYEE_ID,APPLIED_DATE,SURRENDER_DATE,NO_OF_DAYS_ENCASHED,SLS_YEAR FROM HRM_PAY_SLS_SAN_EMP_DET_NEW WHERE EMPLOYEE_ID IN($P!{emp_id}) AND SLS_YEAR=$P{year})MST
+LEFT OUTER JOIN
+(SELECT SLS_SANCTION_ID,SAN_PROCEEDINGS_NO,TO_CHAR(SAN_PROCEEDINGS_DATE,'dd-mm-yyyy') AS SAN_PROCEEDINGS_DATE,PRESIDING_OFFICER_PRE || ' ' || PRESIDING_OFFICER_NAME || ' . '||PRESIDING_OFFICER_SUF AS PRESIDING_OFFICER_NAME,PRESIDING_OFFICER_DESIG,ACCOUNTING_OFFICE_ID AS SANC_OFFICE_ID 
+FROM HRM_PAY_SLS_SAN_MST_NEW )SAN ON SAN.SLS_SANCTION_ID=MST.SLS_SANCTION_ID
+LEFT OUTER JOIN
+(SELECT SLS_SANCTION_ID,EMPLOYEE_ID,TO_CHAR(SLS_DATE,'dd-mm-yyyy') AS SLS_DATE,PAY_BAND_ID,GRADEPAY_CODE,hrm_pay_get_da_rate(SLS_DATE)  AS darate FROM HRM_PAY_SLS_PAY_DETAILS_NEW )PAY 
+ON PAY.SLS_SANCTION_ID=MST.SLS_SANCTION_ID AND PAY.EMPLOYEE_ID=MST.EMPLOYEE_ID
+LEFT OUTER JOIN
+(SELECT PAY_BAND_CODE,START_BASIC || ' - ' || END_BASIC AS PAY_BAND FROM HRM_PAY_BAND_MST)BAND ON BAND.PAY_BAND_CODE=PAY.PAY_BAND_ID
+LEFT OUTER JOIN
+(SELECT GRADEPAY_CODE,GRADEPAY FROM HRM_PAY_GRADEPAY_MST )GRADE ON GRADE.GRADEPAY_CODE=PAY.GRADEPAY_CODE
+LEFT OUTER JOIN
+(SELECT SLS_SANCTION_ID,EMPLOYEE_ID,PAY_ELEMENT_VALUE_MONTH AS PAY,PAY_ELEMENT_VALUE_SLS AS SLS_PAY FROM HRM_PAY_SLS_SAN_TRN_NEW WHERE PAY_ELEMENT_ID='E01')BASIC
+ON BASIC.SLS_SANCTION_ID=MST.SLS_SANCTION_ID AND BASIC.EMPLOYEE_ID=MST.EMPLOYEE_ID
+LEFT OUTER JOIN
+(SELECT SLS_SANCTION_ID,EMPLOYEE_ID,PAY_ELEMENT_VALUE_MONTH AS DA,PAY_ELEMENT_VALUE_SLS AS SLS_DA FROM HRM_PAY_SLS_SAN_TRN_NEW WHERE PAY_ELEMENT_ID='E05')DA
+ON DA.SLS_SANCTION_ID=MST.SLS_SANCTION_ID AND DA.EMPLOYEE_ID=MST.EMPLOYEE_ID
+LEFT OUTER JOIN
+(SELECT SLS_SANCTION_ID,EMPLOYEE_ID,PAY_ELEMENT_VALUE_MONTH AS HRA,PAY_ELEMENT_VALUE_SLS AS SLS_HRA FROM HRM_PAY_SLS_SAN_TRN_NEW WHERE PAY_ELEMENT_ID='E06')HRA
+ON HRA.SLS_SANCTION_ID=MST.SLS_SANCTION_ID AND HRA.EMPLOYEE_ID=MST.EMPLOYEE_ID
+LEFT OUTER JOIN
+(SELECT SLS_SANCTION_ID,EMPLOYEE_ID,PAY_ELEMENT_VALUE_MONTH AS CCA,PAY_ELEMENT_VALUE_SLS AS SLS_CCA FROM HRM_PAY_SLS_SAN_TRN_NEW WHERE PAY_ELEMENT_ID='E07')CCA
+ON CCA.SLS_SANCTION_ID=MST.SLS_SANCTION_ID AND CCA.EMPLOYEE_ID=MST.EMPLOYEE_ID
+LEFT OUTER JOIN
+  (SELECT Employee_Id, Employee_Prefix   || ' '   || Employee_Initial   || '.'   || Employee_Name AS Emp_Name,DESIGNATION  FROM VIEW_EMPLOYEE2  )Ename
+ON Ename.Employee_Id = Mst.Employee_Id
+LEFT OUTER JOIN
+  (SELECT OFFICE_ID, OFFICE_NAME, OFFICE_LEVEL_ID,  CITY_TOWN_NAME FROM COM_MST_OFFICES  )office
+  ON office.OFFICE_ID=SAN.SANC_OFFICE_ID
+  LEFT OUTER JOIN
+  (SELECT SLS_SANCTION_ID,EMPLOYEE_ID,SUM(PAY_ELEMENT_VALUE_MONTH) AS TOT ,SUM(PAY_ELEMENT_VALUE_SLS)AS SLS_TOT FROM  HRM_PAY_SLS_SAN_TRN_NEW GROUP BY SLS_SANCTION_ID, EMPLOYEE_ID )TOT ON
+  TOT.SLS_SANCTION_ID=MST.SLS_SANCTION_ID AND TOT.EMPLOYEE_ID=MST.EMPLOYEE_ID
+ORDER BY EMPid]]></queryString>
+
+	<field name="EMPLOYEE_ID" class="java.lang.String"/>
+	<field name="EMPID" class="java.math.BigDecimal"/>
+	<field name="EMP_NAME" class="java.lang.String"/>
+	<field name="DESIGNATION" class="java.lang.String"/>
+	<field name="OFFICE_NAME" class="java.lang.String"/>
+	<field name="OFFICE_LEVEL_ID" class="java.lang.String"/>
+	<field name="CITY_TOWN_NAME" class="java.lang.String"/>
+	<field name="PAY_BAND" class="java.lang.String"/>
+	<field name="GRADE_PAY" class="java.math.BigDecimal"/>
+	<field name="NO_OF_DAYS_ENCASHED" class="java.math.BigDecimal"/>
+	<field name="PRESINDING" class="java.lang.String"/>
+	<field name="PRESIDING_OFFICER_NAME" class="java.lang.String"/>
+	<field name="PRESIDING_OFFICER_DESIG" class="java.lang.String"/>
+	<field name="SLS_DATE" class="java.lang.String"/>
+	<field name="PAY" class="java.math.BigDecimal"/>
+	<field name="DA" class="java.math.BigDecimal"/>
+	<field name="HRA" class="java.math.BigDecimal"/>
+	<field name="CCA" class="java.math.BigDecimal"/>
+	<field name="TOT" class="java.math.BigDecimal"/>
+	<field name="SLS_PAY" class="java.math.BigDecimal"/>
+	<field name="SLS_DA" class="java.math.BigDecimal"/>
+	<field name="SLS_HRA" class="java.math.BigDecimal"/>
+	<field name="SLS_CCA" class="java.math.BigDecimal"/>
+	<field name="SLS_TOT" class="java.math.BigDecimal"/>
+	<field name="SLS_YEAR" class="java.math.BigDecimal"/>
+	<field name="PER_DAY" class="java.math.BigDecimal"/>
+	<field name="DARATE" class="java.math.BigDecimal"/>
+
+
+		<group  name="emp" isStartNewPage="true" >
+			<groupExpression><![CDATA[$F{EMPLOYEE_ID}]]></groupExpression>
+			<groupHeader>
+			<band height="12"  isSplitAllowed="true" >
+				<subreport  isUsingCache="true">
+					<reportElement
+						x="0"
+						y="0"
+						width="842"
+						height="10"
+						key="subreport-1"/>
+					<subreportParameter  name="SUBREPORT_DIR">
+						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="emp_id">
+						<subreportParameterExpression><![CDATA[$F{EMPLOYEE_ID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="year">
+						<subreportParameterExpression><![CDATA[$P{year}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="office_id">
+						<subreportParameterExpression><![CDATA[$P{office_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression  class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "Hrm_emp_payroll_sls_report_bulk.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

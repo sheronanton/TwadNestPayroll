@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:aop="http://www.springframework.org/schema/aop" xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-2.0.xsd
+            http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-2.0.xsd
+            http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx-2.0.xsd"
+       default-lazy-init="true">
+      
+       <!-- Registration Form -->      
+       <bean id="action_emp" class="com.nic.fas.tpa.action.EmpAction">
+    		<property name="emp_manager" ref="service_emp_manager_impl" />
+       </bean>
+             
+       <!-- TPA Raised Create Form -->
+       <bean id="action_emp_tpa" class="com.nic.fas.tpa.action.TPA_Raised_Create_Action">
+    		<property name="emp_manager2" ref="service_tpa_raised_create_impl" />
+       </bean>      
+       
+</beans>

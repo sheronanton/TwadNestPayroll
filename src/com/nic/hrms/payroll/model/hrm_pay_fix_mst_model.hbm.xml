@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+"http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd">
+<hibernate-mapping>
+<class name="com.nic.hrms.payroll.model.hrm_pay_fix_mst_dao" table="HRM_PAY_EMP_PAYFIX_MST">
+
+	 <id name="pay_fix_id" type="integer" >
+	   <column name="PAY_FIXATION_ID" length="6" />
+	 </id>
+ 
+ 	 <property name="emp_id" type="integer" >
+	   <column name="EMPLOYEE_ID" length="6" />
+	 </property>
+ 
+ 
+ 
+	
+	<property name="office_id" type="integer">
+	   <column name="OFFICE_ID" length="6"/>
+	</property> 
+  
+     <property name="order_ref_no" type="string">
+       <column name="PAY_FIX_ORDER_REF_NO" />
+     </property>
+     
+     
+       <property name="order_ref_date" type="date">
+        <column name="PAY_FIX_ORDER_REF_DATE"  />
+      </property>
+     
+          <property name="effective_from" type="date">
+        <column name="EFFECTIVE_FROM"  />
+          </property>
+     
+             
+      <property name="updatedBy" type="string">
+        <column name="UPDATED_BY_USER_ID"  length="20"/>
+      </property>
+          
+      <property name="updatedDate" type="java.sql.Timestamp">
+         <column name="UPDATED_DATE"  />
+       </property>
+
+
+     <property name="process_flow_id" type="string">
+       <column name="PROCESS_FLOW_ID" />
+     </property>
+
+     <property name="remarks" type="string">
+       <column name="REMARKS" />
+     </property>
+
+      <property name="pay_fix_purpose" type="string">
+       <column name="PAY_FIX_PURPOSE_ID" />
+     </property>
+
+     <property name="basic_pay" type="integer">
+       <column name="BASIC_PAY" length="6"/>
+     </property>
+        
+        
+     <property name="grade_pay" type="string">
+       <column name="GRADE_PAY_ID" />
+     </property>
+     
+     
+      <property name="pay_band" type="string">
+       <column name="PAY_BAND_ID" />
+     </property>
+
+     <property name="pay_comm" type="integer">
+       <column name="APPLICABLE_PAY_COMMSN" />
+     </property>
+
+
+
+
+</class>
+
+
+
+</hibernate-mapping>

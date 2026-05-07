@@ -1,0 +1,618 @@
+package Servlets.HR.HR1.Payroll.Servlets;
+
+import Servlets.HR.HR1.EmployeeMaster.Model.LoadDriver;
+import Servlets.Security.classes.UserProfile;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.ResourceBundle;
+import javax.servlet.*;
+import javax.servlet.http.*;
+
+@SuppressWarnings("serial")
+public class hrm_emp_anual_increment_sanc_individual_spl extends HttpServlet {
+	String command = "";
+	String xml = "";
+	String [] emp_id;
+	String [] inc_san;
+	String [] basic;
+	String [] revised;
+	public void init(ServletConfig config) throws ServletException {
+		super.init(config);
+
+	}
+
+
+	public void doGet(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+	}
+public void doPost(HttpServletRequest request, HttpServletResponse response)throws ServletException, IOException {
+		System.out.println("Welcome Annual Servlet");
+		Connection con = null;
+		ResultSet result = null;
+		ResultSet res = null;
+		PreparedStatement ps = null;
+		PreparedStatement ps1 = null;
+		int cnt=0;
+		PrintWriter out=response.getWriter();
+
+		try {
+
+			 LoadDriver driver = new LoadDriver();
+			 con=driver.getConnection();
+
+			System.out.println("connection success");
+		} catch (Exception e) {
+			System.out.println("Exception in connection..." + e);
+		}
+	
+		HttpSession session = request.getSession(false);
+		try {
+			if (session == null) {
+				xml = "<response><command>sessionout</command><flag>sessionout</flag></response>";
+				out.println(xml);
+				System.out.println(xml);
+				out.close();
+				return;
+
+			}
+			System.out.println(session);
+
+		} catch (Exception e) {
+			System.out.println("Redirect Error :" + e);
+		}
+        int count=0;
+        
+        String userid=(String)session.getAttribute("UserId");
+        System.out.println("session id is:"+userid);
+
+        String updatedby=(String)session.getAttribute("UserId");
+       
+        DateFormat dateFormat= new SimpleDateFormat("dd/mm/yyyy");
+        java.util.Date date= new java.util.Date();
+        String dateString= dateFormat.format(date);
+        java.sql.Timestamp ts=null;
+		try {
+			ts = new java.sql.Timestamp(dateFormat.parse(dateString).getTime());
+		} catch (ParseException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
+		xml="";
+xml="<response>";
+System.out.println("Hello");
+		response.setContentType("text/xml");
+		response.setHeader("Cache-Control", "no-cache");
+		command=request.getParameter("command");
+		System.out.println(command);
+		if(command.equalsIgnoreCase("getEmployee")){
+			System.out.println("Enter into getEmployee");
+			xml=xml+"<command>getEmployee</command>";
+			int unit_id=Integer.parseInt(request.getParameter("unit_code"));
+			System.out.println("unit id"+unit_id);
+			int off_id=Integer.parseInt(request.getParameter("off_id"));
+			System.out.println("office id "+off_id);
+			String group_id=request.getParameter("group_id");
+			System.out.println("group id"+group_id);
+			String pay_subgroup_id=request.getParameter("pay_subgroup_id");
+			System.out.println("pay subgroup"+pay_subgroup_id);
+			int inc_quarter=Integer.parseInt(request.getParameter("inc_quarter"));
+			int emp_id=Integer.parseInt(request.getParameter("emp_id"));
+			System.out.println("increment "+inc_quarter);
+			//System.out.println(group_id);
+		 	Calendar cal = Calendar.getInstance();
+	          int day = cal.get(Calendar.DATE);
+	    	       int month = cal.get(Calendar.MONTH) + 1;
+	    	      int year = cal.get(Calendar.YEAR);
+	    	      if(month==1 || month==2 || month==3)
+	    	      {
+	    	    	  if(inc_quarter==4)
+	    	    		  year=year-1;
+	    	    	  
+	    	      }
+			try{
+				ps=null;
+				
+				String sqlqry="SELECT qtr.EMPLOYEE_ID, " +
+						"  emp_name, " +
+						"  DESIGNATION, " +
+						"  BASIC_PAY,rebasic,LEVEL_OF_PAY, " +
+						"   COALESCE(payfalg,null,'N',payfalg) as payfalg, " +
+						" HRM_PAY_GET_NEXT_PAYVALUE(rebasic::integer,LEVEL_OF_PAY::integer) as paynextvalue " +
+						" FROM ( " +
+						"  (SELECT EMPLOYEE_ID " +
+						"  FROM HRM_PAY_BILL_GROUP_EMP_LINK " +
+						"  WHERE ACCOUNTING_UNIT_ID    =? " +
+						"  AND ACCOUNTING_FOR_OFFICE_ID=? " +
+						"  AND PAY_BILL_GROUP_ID       =? " +				
+						"  )emp " +
+						"JOIN " +
+						"  (SELECT EMPLOYEE_ID FROM HRM_PAY_EMP_INCREMENT_MST WHERE INCREMENT_QTR=? and EMPLOYEE_ID="+emp_id+" and  EMPLOYEE_ID not in " +
+						"(select EMPLOYEE_ID from HRM_PAY_EMP_INC_SANC_TRN where INCREMENT_QTR=? and YEAR_OF_INCREMENT=? and PROCESS_FLOW_ID='FR' and IS_INCREMENT_EFFECTED='Y' )" +
+						"  )qtr " +
+						"ON qtr.EMPLOYEE_ID=emp.EMPLOYEE_ID " +
+						"JOIN " +
+						"  (SELECT employee_id AS emp_id, " +
+						"    employee_prefix " +
+						"    ||' ' " +
+						"    ||employee_initial " +
+						"    ||'.' " +
+						"    ||employee_name AS emp_name " +
+						"  FROM hrm_mst_employees " +
+						"  ) ename " +
+						"ON qtr.EMPLOYEE_ID=ename.emp_id " +
+						"JOIN " +
+						"  (SELECT EMPLOYEE_ID,DESIGNATION_ID,OFFICE_ID FROM hrm_emp_current_posting " +
+						"  )d_id " +
+						"ON qtr.EMPLOYEE_ID=d_id.EMPLOYEE_ID " +
+						"JOIN " +
+						"  (SELECT EMPLOYEE_ID,BASIC_PAY FROM HRM_PAY_EMP_BASICPAY_VIEW " +
+						"  )basic " +
+						"ON basic.EMPLOYEE_ID=emp.EMPLOYEE_ID " +
+						"LEFT OUTER JOIN " +
+						"(SELECT PAY_FIXATION_ID, " +
+						"  EMPLOYEE_ID, " +
+						"  BASIC_PAY AS rebasic, " +
+						"  LEVEL_OF_PAY, " +
+						"  'Y' AS payfalg " +
+						"FROM HRM_PAY_EMP_PAYFIX_MST_7TH  " +
+						" WHERE PAY_FIXATION_ID IN  " +
+						"  (SELECT MAX(PAY_FIXATION_ID)  " +
+						"  FROM HRM_PAY_EMP_PAYFIX_MST_7TH  " +
+						"  WHERE EMPLOYEE_ID="+emp_id+"  " +
+						"  ) " +
+						" )pay ON pay.EMPLOYEE_ID=qtr.EMPLOYEE_ID" +
+						" JOIN " +
+						"  (SELECT DESIGNATION_ID,DESIGNATION FROM HRM_MST_DESIGNATIONS " +
+						"  )des " +
+						"ON d_id.DESIGNATION_ID=des.DESIGNATION_ID ) " +
+						"ORDER BY EMPLOYEE_ID";
+				
+				System.out.println("---->"+sqlqry);
+				
+			ps=con.prepareStatement(sqlqry);
+			ps.setInt(1,unit_id );
+			ps.setInt(2,off_id );
+			ps.setString(3,group_id );
+//			ps.setString(4,pay_subgroup_id );
+			ps.setInt(4,inc_quarter );
+			ps.setInt(5,inc_quarter );
+			ps.setInt(6,year );
+			res=ps.executeQuery();
+			while(res.next()){
+				xml=xml+"<count>";
+				xml=xml+"<EMPLOYEE_ID>"+res.getInt("EMPLOYEE_ID")+"</EMPLOYEE_ID>";
+				xml=xml+"<emp_name>"+res.getString("emp_name")+"</emp_name>";
+				xml=xml+"<DESIGNATION>"+res.getString("DESIGNATION")+"</DESIGNATION>";
+				xml=xml+"<BASIC_PAY>"+res.getInt("BASIC_PAY")+"</BASIC_PAY>";
+				xml=xml+"<rebasic>"+res.getInt("rebasic")+"</rebasic>";
+				xml=xml+"<paynextvalue>"+res.getInt("paynextvalue")+"</paynextvalue>";
+				xml=xml+"<LEVEL_OF_PAY>"+res.getInt("LEVEL_OF_PAY")+"</LEVEL_OF_PAY>";
+				xml=xml+"<payfalg>"+res.getString("payfalg")+"</payfalg>";
+				xml=xml+"</count>";
+				cnt++;
+			}
+			if(cnt>0)
+				xml=xml+"<flag>success</flag>";
+			else
+				xml=xml+"<flag>failure</flag>";	
+			}
+			catch(Exception e){
+				System.out.println(e);
+				xml=xml+"<flag>failure</flag>";
+			}
+	
+	}
+		if (command.equalsIgnoreCase("add")) {
+	        xml = xml+"<command>add</command>";
+		    try {
+		    	Calendar cal = Calendar.getInstance();
+		          int day = cal.get(Calendar.DATE);
+		    	       int month = cal.get(Calendar.MONTH) + 1;
+		    	      int year = cal.get(Calendar.YEAR);
+		    	      
+		    
+		       
+		        emp_id=request.getParameterValues("emp_id");
+		        inc_san=request.getParameterValues("inc_san");
+		        basic=request.getParameterValues("basic");
+		        revised=request.getParameterValues("revised");
+    			int off_id=Integer.parseInt(request.getParameter("off_id"));			
+		    	int inc_quarter=Integer.parseInt(request.getParameter("inc_quarter"));
+				String san_pro_no=request.getParameter("san_pro_no");
+				String san_pro_date =request.getParameter("san_pro_date");
+				String effect_Date=request.getParameter("effect_date");
+				int unit_id=Integer.parseInt(request.getParameter("unit_code"));
+			      if(month==1 || month==2 || month==3)
+	    	      {
+	    	    	  if(inc_quarter==4)
+	    	    		  year=year-1;
+	    	    	  
+	    	      }
+	        System.out.println(year);
+				
+	
+		        for(int i=0;i<emp_id.length;i++){
+		        	System.out.println(inc_quarter);
+		        	System.out.println(i);
+		        	System.out.println(emp_id[i]);
+		        
+		    ps1=con.prepareStatement("SELECT   PROCESS_FLOW_ID,IS_INCREMENT_EFFECTED FROM HRM_PAY_EMP_INC_SANC_TRN where EMPLOYEE_ID=?::integer and YEAR_OF_INCREMENT=? and INCREMENT_QTR=?");
+	    	ps1.setString(1, emp_id[i]);
+	    	ps1.setInt(2, year);
+	    	ps1.setInt(3,inc_quarter);
+	    	result=ps1.executeQuery();
+	    	if(result.next()){
+	    		System.out.println("Welcome");
+	    		if(result.getString("PROCESS_FLOW_ID").equalsIgnoreCase("CR")){
+	    			ps=null;
+	    			System.out.println("update");
+	    			System.out.println("effect date "+effect_Date);
+	    			ps=con.prepareStatement("UPDATE HRM_PAY_EMP_INC_SANC_TRN " +
+											"SET IS_INCREMENT_EFFECTED = ?," +
+											"BASIC_PAY_VALUE=?," +
+											"REVISED_PAY_VALUE=?, " +
+											"  UPDATED_BY_USER_ID      = ?, " +
+											"  UPDATED_DATE            =  now(), " +
+											" PROCESS_FLOW_ID       = ?, OFFICE_ID=?, DATE_EFFECTIVE_FROM=to_date(?,'dd/mm/yyyy') , SAN_PROC_DATE=to_date(?,'dd/mm/yyyy'), SANC_PROC_NO=?  where EMPLOYEE_ID=?::int " +
+											"AND YEAR_OF_INCREMENT     =? " +
+											"AND INCREMENT_QTR         =? " +
+											"AND ACCOUNTING_UNIT_ID    =?");   			
+	    	    	
+	    	    	ps.setString(1, inc_san[i]);
+	    	    	ps.setInt(2,Integer.parseInt(basic[i]));
+	    	    	ps.setInt(3,Integer.parseInt(revised[i]));
+	    		    ps.setString(4, updatedby);	
+	    		    ps.setString(5, "CR");	
+	    		    ps.setInt(6, off_id);
+	    		    ps.setString(7, effect_Date);
+	    		    ps.setString(8, san_pro_date);
+	    		    ps.setString(9, san_pro_no);
+	    		    ps.setString(10, emp_id[i]);
+	    		    ps.setInt(11, year);
+	    	    	ps.setInt(12,inc_quarter);
+	    	    	ps.setInt(13,unit_id);
+	    	    	 // ps.setInt(7, month);
+	    		    ps.executeUpdate();	
+	    		 //  con.commit();
+	    		  cnt++;
+//	    		}
+	    		System.out.println("Record already in db");
+	    	}
+	    	}
+	    	else{
+	    		ps=null;
+	    		ps = con.prepareStatement("INSERT " +
+		        	"INTO HRM_PAY_EMP_INC_SANC_TRN " +
+		        	"  ( " +
+		        	"    EMPLOYEE_ID, " +
+		        	"    YEAR_OF_INCREMENT, " +
+		        	"    INCREMENT_QTR, " +
+		        	"    SANC_PROC_NO, " +
+		        	"    SAN_PROC_DATE, " +		        
+		        	"    IS_INCREMENT_EFFECTED, " +
+		        	"    UPDATED_BY_USER_ID, " +
+		        	"    UPDATED_DATE, " +
+		        	"    PROCESS_FLOW_ID, " +
+		        	"BASIC_PAY_VALUE," +
+		        	"REVISED_PAY_VALUE,OFFICE_ID,DATE_EFFECTIVE_FROM,ACCOUNTING_UNIT_ID" +
+		        	"  ) " +
+		        	"  VALUES " +
+		        	"  ( " +
+		        	"    ?::int, " +
+		        	"    ?, " +
+		        	"    ?, " +
+		        	"    ?, " +
+		        	"    to_date(?,'dd/MM/yyyy'), " +
+		        
+		        	"    ?, " +
+		        	"    ?, " +
+		        	"    clock_timestamp(), " +
+		        	"    ?,?,? ,?,to_date(?,'dd/mm/yyyy'),?" +
+		        	"  )");
+	    	ps.setString(1, emp_id[i]);
+	    	ps.setInt(2, year);
+	    	ps.setInt(3,inc_quarter);
+	    	ps.setString(4, san_pro_no);
+	    	ps.setString(5, san_pro_date);
+	    	
+	       	ps.setString(6, inc_san[i]);
+		    ps.setString(7, updatedby);	
+		    ps.setString(8, "CR");
+			ps.setInt(9, Integer.parseInt(basic[i]));
+	    	ps.setInt(10,Integer.parseInt(revised[i]));
+	    	ps.setInt(11,off_id);
+	    	ps.setString(12,effect_Date);
+	    	ps.setInt(13,unit_id);
+		    ps.executeUpdate();	
+		   //con.commit();
+		  cnt++;
+	    	}
+		        }
+		        System.out.println(cnt);
+		        if(cnt>0)
+		        xml=xml+"<flag>success</flag>";
+		        else
+		        	xml=xml+"<flag>failure</flag>";
+//		        ps.close();
+//		        con.commit();
+		    } catch (Exception e) {
+		    	xml=xml+"<flag>failure</flag>";
+		        e.printStackTrace();
+		    }
+
+		}
+		if(command.equalsIgnoreCase("validate")){
+			  xml = xml+"<command>validate</command>";
+			    try {
+			    	Calendar cal = Calendar.getInstance();
+			          int day = cal.get(Calendar.DATE);
+			    	       int month = cal.get(Calendar.MONTH) + 1;
+			    	      int year = cal.get(Calendar.YEAR);
+			        System.out.println(year);
+			       
+			        emp_id=request.getParameterValues("emp_id");
+			        inc_san=request.getParameterValues("inc_san");
+			        basic=request.getParameterValues("basic");
+			        revised=request.getParameterValues("revised");
+			        int unit_id=Integer.parseInt(request.getParameter("unit_code"));
+					int off_id=Integer.parseInt(request.getParameter("off_id"));			
+//					int group_id=Integer.parseInt(request.getParameter("group_id"));			
+//					int pay_subgroup_id=Integer.parseInt(request.getParameter("pay_subgroup_id"));				
+					int inc_quarter=Integer.parseInt(request.getParameter("inc_quarter"));
+					String san_pro_no=request.getParameter("san_pro_no");
+					String san_pro_date =request.getParameter("san_pro_date");
+					String effect_date=request.getParameter("effect_date");
+				      if(month==1 || month==2 || month==3)
+		    	      {
+		    	    	  if(inc_quarter==4)
+		    	    		  year=year-1;
+		    	    	  
+		    	      }
+		        System.out.println(year);
+			
+			        for(int i=0;i<emp_id.length;i++){
+			        	System.out.println(inc_quarter);
+			        	System.out.println(i);
+			        	System.out.println(emp_id[i]);
+			        	//String employee_id=emp_id[i];
+			    ps1=con.prepareStatement("SELECT   PROCESS_FLOW_ID,IS_INCREMENT_EFFECTED FROM HRM_PAY_EMP_INC_SANC_TRN where EMPLOYEE_ID=?::int and YEAR_OF_INCREMENT=? and INCREMENT_QTR=?");
+		    	ps1.setString(1, emp_id[i]);
+		    	ps1.setInt(2, year);
+		    	ps1.setInt(3,inc_quarter);
+		    	result=ps1.executeQuery();
+		    	if(result.next()){
+		    		System.out.println("Welcome");
+		    		if(result.getString("PROCESS_FLOW_ID").equalsIgnoreCase("CR") && inc_san[i].equalsIgnoreCase("Y")){
+		    			ps=null;
+		    			System.out.println("update");
+		    			ps=con.prepareStatement("UPDATE HRM_PAY_EMP_INC_SANC_TRN " +
+	"SET IS_INCREMENT_EFFECTED = ?," +
+	"BASIC_PAY_VALUE=?," +
+	"REVISED_PAY_VALUE=?, " +
+	"  UPDATED_BY_USER_ID      = ?, " +
+	"  UPDATED_DATE            =  clock_timestamp(), " +
+	" PROCESS_FLOW_ID       = ?,OFFICE_ID=?, DATE_EFFECTIVE_FROM=to_date(?,'dd/mm/yyyy') , SAN_PROC_DATE=to_date(?,'dd/mm/yyyy'), SANC_PROC_NO=? where EMPLOYEE_ID=?::int " +
+	"AND YEAR_OF_INCREMENT     =? " +
+	"AND INCREMENT_QTR         =?  " +
+	"AND ACCOUNTING_UNIT_ID    =?");   			
+		    	    	
+		    			ps.setString(1, inc_san[i]);
+		    	    	ps.setInt(2,Integer.parseInt(basic[i]));
+		    	    	ps.setInt(3,Integer.parseInt(revised[i]));
+		    		    ps.setString(4, updatedby);	
+		    		    ps.setString(5, "FR");	
+		    		    ps.setInt(6, off_id);
+		    		    ps.setString(7, effect_date);
+		    		    ps.setString(8, san_pro_date);
+		    		    ps.setString(9, san_pro_no);
+		    		    ps.setString(10, emp_id[i]);
+		    		    ps.setInt(11, year);
+		    	    	ps.setInt(12,inc_quarter);
+		    	    	ps.setInt(13,unit_id);
+		    	    	 // ps.setInt(7, month);
+		    		    ps.executeUpdate();	
+		    		//   con.commit();
+		    		  cnt++;
+//		    		}
+		    		System.out.println("Record already in db");
+		    	}
+		    		else if(result.getString("PROCESS_FLOW_ID").equalsIgnoreCase("CR") && inc_san[i].equalsIgnoreCase("N")){
+		    			ps=null;
+		    			System.out.println("update");
+		    			ps=con.prepareStatement("UPDATE HRM_PAY_EMP_INC_SANC_TRN " +
+	"SET IS_INCREMENT_EFFECTED = ?," +
+	"BASIC_PAY_VALUE=?," +
+	"REVISED_PAY_VALUE=?, " +
+	"  UPDATED_BY_USER_ID      = ?, " +
+	"  UPDATED_DATE            =  clock_timestamp(), " +
+	" PROCESS_FLOW_ID       = ?,OFFICE_ID=?, DATE_EFFECTIVE_FROM=to_date(?,'dd/mm/yyyy') where EMPLOYEE_ID=? " +
+	"AND YEAR_OF_INCREMENT     =? " +
+	"AND INCREMENT_QTR         =?  " +
+	"AND ACCOUNTING_UNIT_ID    =?");   			
+		    	    	
+		    	    	ps.setString(1, inc_san[i]);
+		    	    	ps.setInt(2,Integer.parseInt(basic[i]));
+		    	    	ps.setInt(3,Integer.parseInt(revised[i]));
+		    		    ps.setString(4, updatedby);	
+		    		    ps.setString(5, "CR");
+		    		    ps.setInt(6, off_id);
+		    		    ps.setString(7,effect_date);
+		    		    ps.setString(8, emp_id[i]);
+		    		    ps.setInt(9, year);
+		    	    	ps.setInt(10,inc_quarter);
+		    	    	ps.setInt(11,unit_id);
+		    	    	 // ps.setInt(7, month);
+		    		    ps.executeUpdate();	
+		    		   con.commit();
+		    		  cnt++;
+//		    		}
+		    		System.out.println("Record already in db");
+		    	}
+		    	}
+		    	else{
+		    		String fl="";
+		    		if(inc_san[i].equalsIgnoreCase("N"))
+		    			fl="CR";
+		    		else
+		    			fl="FR";
+		    			
+		    		ps=null;
+		    		ps = con.prepareStatement("INSERT " +
+			        	"INTO HRM_PAY_EMP_INC_SANC_TRN " +
+			        	"  ( " +
+			        	"    EMPLOYEE_ID, " +
+			        	"    YEAR_OF_INCREMENT, " +
+			        	"    INCREMENT_QTR, " +
+			        	"    SANC_PROC_NO, " +
+			        	"    SAN_PROC_DATE, " +		        
+			        	"    IS_INCREMENT_EFFECTED, " +
+			        	"    UPDATED_BY_USER_ID, " +
+			        	"    UPDATED_DATE, " +
+			        	"    PROCESS_FLOW_ID, " +
+			        	"BASIC_PAY_VALUE," +
+			        	"REVISED_PAY_VALUE,OFFICE_ID, DATE_EFFECTIVE_FROM, ACCOUNTING_UNIT_ID    " +
+			        	"  ) " +
+			        	"  VALUES " +
+			        	"  ( " +
+			        	"    ?::numeric, " +
+			        	"    ?, " +
+			        	"    ?, " +
+			        	"    ?, " +
+			        	"    to_date(?,'dd/MM/yyyy'), " +
+			        
+			        	"    ?, " +
+			        	"    ?, " +
+			        	"    clock_timestamp(), " +
+			        	"    ?,?,? ,?,to_date(?,'dd/mm/yyyy'),?" +
+			        	"  )");
+		    	ps.setString(1, emp_id[i]);
+		    	ps.setInt(2, year);
+		    	ps.setInt(3,inc_quarter);
+		    	ps.setString(4, san_pro_no);
+		    	ps.setString(5, san_pro_date);
+		    	
+		       	ps.setString(6, inc_san[i]);
+			    ps.setString(7, updatedby);	
+			    ps.setString(8, fl);
+				ps.setInt(9, Integer.parseInt(basic[i]));
+		    	ps.setInt(10,Integer.parseInt(revised[i]));
+		    	ps.setInt(11, off_id);
+		    	ps.setString(12, effect_date);
+    	    	ps.setInt(13,unit_id);
+			    ps.executeUpdate();	
+			   con.commit();
+			  cnt++;
+		    	}
+			        }
+			        System.out.println(cnt);
+			        if(cnt>0)
+			        xml=xml+"<flag>success</flag>";
+			        else
+			        	xml=xml+"<flag>failure</flag>";
+//			        ps.close();
+//			        con.commit();
+			    } catch (Exception e) {
+			    	xml=xml+"<flag>failure</flag>";
+			        e.printStackTrace();
+			    }
+		}
+
+if(command.equalsIgnoreCase("getRecords")){
+xml="";
+xml="<response>";
+	String pay_subgroup_id=request.getParameter("pay_subgroup_id");
+	int off_id=Integer.parseInt(request.getParameter("off_id"));
+	String group_id=request.getParameter("group_id");
+	 int unit_code=Integer.parseInt(request.getParameter("unit_code"));
+	 int inc_quarter=Integer.parseInt(request.getParameter("inc_quarter"));
+	 Calendar cal = Calendar.getInstance();
+     int day = cal.get(Calendar.DATE);
+	       int month = cal.get(Calendar.MONTH) + 1;
+	      int year = cal.get(Calendar.YEAR);
+	      if(month==1 || month==2 || month==3)
+	      {
+	    	  if(inc_quarter==4)
+	    		  year=year-1;
+	    	  
+	      }
+    System.out.println(year);
+   System.out.println(year);
+	try {
+		xml=xml+"<command>getRecords</command>";
+		ps=con.prepareStatement("SELECT mst.Employee_Id ," +
+				"Sanc_Proc_No, " +
+				" San_Proc_Date,  " +
+				"Is_Increment_Effected," +
+				"Process_Flow_Id ,DATE_EFFECTIVE_FROM  " +
+				"FROM " +
+				"  (SELECT Employee_Id, " +
+				"    Sanc_Proc_No, " +
+				"    San_Proc_Date, " +
+				"    Is_Increment_Effected, " +
+				"    Process_Flow_Id,TO_CHAR(DATE_EFFECTIVE_FROM,'DD/MM/YYYY') AS DATE_EFFECTIVE_FROM " +
+				"  FROM HRM_PAY_EMP_INC_SANC_TRN " +
+				"  WHERE Increment_Qtr  =? " +
+				"  AND Year_Of_Increment=? And PROCESS_FLOW_ID!='FR' " +
+				"  )Mst " +
+				"JOIN " +
+				"  (SELECT Employee_Id " +
+				"  FROM Hrm_Pay_Bill_Group_Emp_Link " +
+				"  WHERE Accounting_Unit_Id    =? " +
+				"  AND Accounting_For_Office_Id=? " +
+				"  AND Pay_Bill_Group_Id       =? " +
+//				"  AND Pay_Bill_Subgroup_Id    = ? " +
+				
+				"  )Emp " +
+				"ON Emp.Employee_Id=Mst.Employee_Id " +
+				"ORDER BY Employee_Id");
+		ps.setInt(1,inc_quarter);
+		ps.setInt(2, year);
+		ps.setInt(3, unit_code);
+		ps.setInt(4, off_id);
+		ps.setString(5, group_id);
+//		ps.setString(6, pay_subgroup_id);
+		result=ps.executeQuery();
+		while(result.next()){
+			//xml=xml+"<count>";
+			 xml=xml+"<count><SANC_PROC_NO>"+result.getString("Sanc_Proc_No")+"</SANC_PROC_NO>";
+			 java.sql.Date h_date=result.getDate("San_Proc_Date");
+				SimpleDateFormat dateF = new SimpleDateFormat("dd/MM/yyyy");			    
+			    System.out.println(dateF.format(h_date));
+			 xml=xml+"<SAN_PROC_DATE>"+dateF.format(h_date)+"</SAN_PROC_DATE>";
+			 xml=xml+"<EMPLOYEE_ID>"+result.getString("EMPLOYEE_ID")+"</EMPLOYEE_ID>";
+			 xml=xml+"<IS_INCREMENT_EFFECTED>"+result.getString("Is_Increment_Effected")+"</IS_INCREMENT_EFFECTED>";
+			 xml=xml+"<PROCESS_FLOW_ID>"+result.getString("Process_Flow_Id")+"</PROCESS_FLOW_ID>";	
+			 xml=xml+"<DATE_EFFECT>"+result.getString("DATE_EFFECTIVE_FROM")+"</DATE_EFFECT>";	
+			 
+			 xml=xml+"</count>";
+			 cnt++;
+		}
+		if(cnt>0)
+			 xml=xml+"<flag>success</flag>";
+		else
+			xml=xml+"<flag>failure</flag>";
+			
+	} catch (SQLException e) {
+		xml=xml+"<flag>failure</flag>";
+		e.printStackTrace();
+	}
+}
+
+	
+		xml=xml+"</response>";
+		System.out.println(xml);
+		out.println(xml);
+		out.close();
+}
+}

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+"http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd">
+<hibernate-mapping>
+<class name="com.nic.hrms.payroll.model.hrm_pay_fix_trn_dao" table="HRM_PAY_EMP_PAYFIX_TRN">
+
+	 <id name="pay_fix_id" type="integer" >
+	   <column name="PAY_FIXATION_ID"  />
+	    <generator class="assigned" />
+	 </id>
+ 
+ 	 <property name="emp_id" type="integer" >
+	   <column name="EMPLOYEE_ID" length="6" />
+	 </property>
+
+  
+     <property name="pay_element_id" type="string">
+       <column name="PAY_ELEMENT_ID" />
+     </property>
+     
+     
+       <property name="pay_element_value" type="integer">
+        <column name="PAY_ELEMENT_VALUE"  length="7" />
+      </property>
+     
+     
+     
+     	<property name="office_id" type="integer">
+	   <column name="OFFICE_ID" length="6"/>
+	</property>
+        
+             
+      <property name="updatedBy" type="string">
+        <column name="UPDATED_BY_USER_ID"  length="20"/>
+      </property>
+          
+      <property name="updatedDate" type="java.sql.Timestamp">
+         <column name="UPDATED_DATE"  />
+       </property>
+
+
+     <property name="process_flow_id" type="string">
+       <column name="PROCESS_FLOW_ID" />
+     </property>
+
+     <property name="remarks" type="string">
+       <column name="REMARKS" />
+     </property>
+
+      
+
+
+</class>
+
+
+
+</hibernate-mapping>

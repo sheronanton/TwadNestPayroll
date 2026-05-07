@@ -1,0 +1,728 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="hrm_pay_slip_er_New"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Portrait"
+		 pageWidth="595"
+		 pageHeight="842"
+		 columnWidth="535"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="20"
+		 bottomMargin="20"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="emp_id" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="year" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="month" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="net_pay_word" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="month_words" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E01" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E02" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E03" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E04" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E05" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E06" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E07" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E08" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E09" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E10" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E11" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E12" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E13" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E14" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E15" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E16" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E17" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E18" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E19" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="EARNINGS_E20" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E01" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E02" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E03" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E04" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E05" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E06" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E07" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E08" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E09" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E10" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E11" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E12" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E13" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E14" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E15" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E16" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E17" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E18" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E19" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="E20" isForPrompting="true" class="java.lang.String"/>
+	<queryString><![CDATA[Select Empid,Employee_Name||' '||Employee_Initial As Employee_Name,Designation,Tot_Earn,Tot_Dedu,Office_Name,
+ coalesce(Start_Basic,0)||'-'||coalesce(End_Basic,0) As Pay_Scale, coalesce(Gradepay,0) As Gradepay From(
+Select Employee_Id As Empid,Designation_Id ,Office_Id, Employee_Status_Id,To_Char(Date_Effective_From,'dd/mm/yyyy') As Date_Effective_From
+From Hrm_Emp_Current_Posting  where Employee_Id=11263
+)A Left Outer Join
+(Select Employee_Id , Employee_Name, Employee_Initial, Gpf_No, To_Char(Date_Of_Birth,'dd/mm/yyyy') As Dob From Hrm_Mst_Employees
+)B On B.Employee_Id=A.Empid Left Outer Join
+(Select Designation_Id As Desig,Designation From Hrm_Mst_Designations
+)D On D.Desig=A.Designation_Id Left Outer Join
+(Select Sum(coalesce(Pay_Element_Value,0)) As Tot_Earn, Employee_Id 
+From Hrm_Pay_Emp_Payelement_Link Where  Salary_Year=2011 And Salary_Month=1 and Pay_Element_Id In(Select Pay_Element_Id From Hrm_Pay_Elements_Mst Where Pay_Element_Type_Id='E')  Group By Employee_Id
+)E On E.Employee_Id=A.Empid Left Outer Join
+(Select Sum(coalesce(Pay_Element_Value,0)) As Tot_Dedu, Employee_Id 
+From Hrm_Pay_Emp_Payelement_Link Where  Salary_Year=2011 And Salary_Month=1 And Pay_Element_Id In(Select Pay_Element_Id From Hrm_Pay_Elements_Mst Where Pay_Element_Type_Id='D')  Group By Employee_Id
+)F On F.Employee_Id=A.Empid Left Outer Join 
+(Select Employee_Id,   Pay_Band_Id,  Basic_Pay,  Grade_Pay_Id From Hrm_Pay_Emp_Payfix_Mst
+)N On N.Employee_Id=A.Empid  Left Outer Join 
+(Select Pay_Band_Code, Start_Basic,End_Basic  From Hrm_Pay_Band_Mst
+)O On O.Pay_Band_Code=N.Pay_Band_Id Left Outer Join 
+(Select Gradepay_Code, Gradepay From Hrm_Pay_Gradepay_Mst
+)P On P.Gradepay_Code=N.Grade_Pay_Id Left Outer Join 
+(Select Office_Id, Office_Name From Com_Mst_Offices)Q On Q.Office_Id=A.Office_Id]]></queryString>
+
+	<field name="EMPID" class="java.math.BigDecimal"/>
+
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="222"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="0"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-1"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E01}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="0"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-2"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E01}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="11"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-3"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E02}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="22"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-4"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E03}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="33"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-5"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E04}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="44"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-6"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E05}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="55"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-7"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E06}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="66"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-8"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E07}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="77"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-9"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E08}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="88"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-10"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E09}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="99"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-11"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E10}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="110"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-12"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E11}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="121"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-13"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E12}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="132"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-14"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E13}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="143"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-15"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E14}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="154"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-16"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E15}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="165"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-17"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E16}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="176"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-18"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E17}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="187"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-19"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E18}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="198"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-20"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E19}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="10"
+						y="209"
+						width="107"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-21"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{EARNINGS_E20}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="11"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-22"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E02}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="22"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-23"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E03}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="33"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-24"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E04}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="44"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-25"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E05}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="55"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-26"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E06}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="66"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-27"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E07}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="77"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-28"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E08}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="88"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-29"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E09}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="99"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-30"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E10}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="110"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-31"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E11}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="121"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-32"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E12}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="132"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-33"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E13}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="143"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-34"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E14}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="154"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-35"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E15}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="165"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-36"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E16}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="176"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-37"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E17}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="187"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-38"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E18}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="198"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-39"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E19}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="147"
+						y="209"
+						width="70"
+						height="11"
+						forecolor="#118C1C"
+						key="textField-40"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{E20}]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

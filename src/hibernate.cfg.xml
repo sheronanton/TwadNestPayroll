@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+    "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+    "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
+	
+<hibernate-configuration>
+
+
+
+    <session-factory>
+    
+    
+    
+
+                                       
+
+
+   <!-- Payroll Module  -->
+
+ <mapping resource="com/nic/hrms/payroll/model/hrm_pay_el_sur_pay_details.hbm.xml" />
+ <mapping resource="com/nic/hrms/payroll/model/hrm_pay_el_sur_san_trn.hbm.xml" />
+ <mapping resource="com/nic/hrms/payroll/model/hrm_pay_el_sur_san.hbm.xml" />
+ <mapping resource="com/nic/hrms/payroll/model/hrm_pay_bill_proc_incl.hbm.xml" />
+ 
+
+ <mapping resource="com/nic/hrms/payroll/model/Encash_sanction_details.hbm.xml" />
+ <mapping resource="com/nic/hrms/payroll/model/Encash_sanction_mst.hbm.xml" />
+ <mapping resource="com/nic/hrms/payroll/model/Encash_sanction_trn.hbm.xml" />
+
+ <mapping resource="com/nic/hrms/payroll/model/hrm_pay_gedetails.hbm.xml" />
+
+ <mapping resource="com/nic/hrms/payroll/model/com_acct_units.hbm.xml"/>
+ <mapping resource="com/nic/hrms/payroll/model/MstOfficesModel.hbm.xml"/>
+
+ <mapping resource="com/nic/hrms/payroll/model/hrm_pay_fix_mst_model.hbm.xml"/>
+ <mapping resource="com/nic/hrms/payroll/model/hrm_pay_fix_trn_model.hbm.xml"/>
+ <mapping resource="com/nic/hrms/payroll/model/hrm_emp_grade_pay_model.hbm.xml"/>
+
+
+
+
+    </session-factory>
+</hibernate-configuration>

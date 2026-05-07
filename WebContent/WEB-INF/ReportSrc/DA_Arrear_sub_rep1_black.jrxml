@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="DA_Arrear_sub_rep1_black"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="842"
+		 pageHeight="595"
+		 columnWidth="842"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="employee_id" isForPrompting="true" class="java.math.BigDecimal"/>
+	<parameter name="proc_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="SUBREPORT_DIR" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA["/home/twad/FROM BACKUP/TWAD REPORTS/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="office_id" isForPrompting="true" class="java.lang.Integer"/>
+	<queryString><![CDATA[SELECT grp.PAY_BILL_GROUP_ID,
+  PAY_BILL_GROUP_DESC,
+  proc.PAY_PROCESS_ID,
+  PAY_PROCESS_DESC,
+  DA_DUE_PERCENT,
+  DA_DRAWN_PERCENT,
+  brk.EMPLOYEE_ID,
+  employee_name,
+  DESIGNATION,
+--   DECODE(sal_month,'1','JAN - '
+--   || brk.SALARY_YEAR,'2','FEB - '
+--   || brk.SALARY_YEAR,'3','MAR - '
+--   || brk.SALARY_YEAR,'4','APR - '
+--   || brk.SALARY_YEAR,'5','MAY - '
+--   || brk.SALARY_YEAR,'6','JUN - '
+--   || brk.SALARY_YEAR,'7','JUL - '
+--   || brk.SALARY_YEAR,'8','AUG - '
+--   || brk.SALARY_YEAR,'9','SEP - '
+--   || brk.SALARY_YEAR,'10','OCT - '
+--   || brk.SALARY_YEAR,'11','NOV - '
+--   || brk.SALARY_YEAR,'12','DEC - '
+--   || brk.SALARY_YEAR,sal_month) AS sal_month,
+CASE 
+    WHEN sal_month='1' THEN 'JAN - ' || brk.salary_year
+    WHEN sal_month='2' THEN 'FEB - ' || brk.salary_year
+    WHEN sal_month='3' THEN 'MAR - ' || brk.salary_year
+    WHEN sal_month='4' THEN 'APR - ' || brk.salary_year
+    WHEN sal_month='5' THEN 'MAY - ' || brk.salary_year
+    WHEN sal_month='6' THEN 'JUN - ' || brk.salary_year
+    WHEN sal_month='7' THEN 'JUL - ' || brk.salary_year
+    WHEN sal_month='8' THEN 'AUG - ' || brk.salary_year
+    WHEN sal_month='9' THEN 'SEP - ' || brk.salary_year
+    WHEN sal_month='10' THEN 'OCT - ' || brk.salary_year
+    WHEN sal_month='11' THEN 'NOV - ' || brk.salary_year
+    WHEN sal_month='12' THEN 'DEC - ' || brk.salary_year
+    ELSE ''
+END AS sal_month,
+
+  brk.SALARY_MONTH,
+  brk.SALARY_YEAR,
+  BASIC_PAY_AMT,
+  DA_ARR_DUE_AMT,
+  DA_ARR_DRAWN_AMT,
+  DA_ARR_DIFF_AMT,
+  ROUND(netamt) AS netamt,
+  trans_type,
+  BP_NO,
+  TOTAL_DA_ARR_AMT,
+  --coalesce(trans_type,'SAL',0,'INC',1,'SLS',2) AS trans
+case when trans_type='1' then 'SAL'
+	when trans_type='2' then 'INC'
+	when trans_type='3' then 'SLS' else '' end as trans
+FROM
+  (SELECT da_rate_slno,
+    DA_DUE_PERCENT,
+    DA_DRAWN_PERCENT
+  FROM HRM_PAY_DA_ARREAR_MST
+  WHERE da_rate_slno=
+    (SELECT MAX(da_rate_slno) FROM HRM_PAY_DA_ARREAR_MST
+    )
+  AND ACCOUNTING_FOR_OFFICE_ID=$P{office_id}::numeric
+  )mst
+JOIN
+  (SELECT DA_RATE_SLNO,BP_NO FROM HRM_PAY_DA_RATE_MST_7TH
+  )DA
+ON DA.DA_RATE_SLNO=MST.da_rate_slno
+JOIN
+  (SELECT DA_RATE_SLNO,
+    EMPLOYEE_ID,
+    SALARY_MONTH
+    || '' AS sal_month,
+    SALARY_MONTH,
+    SALARY_YEAR,
+    PAY_PROCESS_ID,
+    BASIC_PAY_AMT,
+    DA_ARR_DUE_AMT,
+    DA_ARR_DRAWN_AMT,
+    DA_ARR_DIFF_AMT,
+    'SAL' AS trans_type
+  FROM hrm_pay_da_arrear_breakup
+  WHERE PAY_PROCESS_ID=$P{proc_id}::numeric
+  AND employee_id     =$P{employee_id}::numeric
+  UNION
+  SELECT DA_RATE_SLNO,
+    EMPLOYEE_ID,
+    DA_ARR_TRANS_TYPE AS sal_month,
+    PROCESS_MONTH,
+    PROCESS_YEAR,
+    PAY_PROCESS_ID,
+    BASIC_PAY_AMT,
+    DA_ARR_DUE_AMT,
+    DA_ARR_DRAWN_AMT,
+    DA_ARR_DIFF_AMT,
+    DA_ARR_TRANS_TYPE
+  FROM HRM_PAY_DA_ARREAR_ADDL
+  WHERE PAY_PROCESS_ID=$P{proc_id}::numeric
+  AND employee_id     =$P{employee_id}::numeric
+  )brk
+ON brk.da_rate_slno=mst.da_rate_slno
+LEFT OUTER JOIN
+  (SELECT DA_RATE_SLNO,
+    EMPLOYEE_ID,
+    PROCESS_MONTH,
+    PROCESS_YEAR,
+    PAY_PROCESS_ID,
+    SUM(DA_ARR_DIFF_AMT) AS netamt,
+    DA_ARR_TRANS_TYPE
+  FROM HRM_PAY_DA_ARREAR_ADDL
+  WHERE PAY_PROCESS_ID=$P{proc_id}::numeric
+  AND employee_id     =$P{employee_id}::numeric
+  GROUP BY DA_RATE_SLNO,
+    EMPLOYEE_ID,
+    PROCESS_MONTH,
+    PROCESS_YEAR,
+    PAY_PROCESS_ID,
+    DA_ARR_TRANS_TYPE
+  UNION
+  SELECT DA_RATE_SLNO,
+    EMPLOYEE_ID,
+    SALARY_MONTH,
+    SALARY_YEAR,
+    PAY_PROCESS_ID,
+    SUM(DA_ARR_DIFF_AMT) AS netamt,
+    'SAL'                AS DA_ARR_TRANS_TYPE
+  FROM hrm_pay_da_arrear_breakup
+  WHERE PAY_PROCESS_ID=$P{proc_id}::numeric
+  AND employee_id     =$P{employee_id}::numeric
+  GROUP BY DA_RATE_SLNO,
+    EMPLOYEE_ID,
+    SALARY_MONTH,
+    SALARY_YEAR,
+    PAY_PROCESS_ID
+  )net
+ON net.EMPLOYEE_ID       =brk.employee_id
+AND net.PAY_PROCESS_ID   =brk.PAY_PROCESS_ID
+AND net.PROCESS_YEAR     =brk.SALARY_YEAR
+AND net.PROCESS_MONTH    =brk.SALARY_MONTH
+AND net.DA_ARR_TRANS_TYPE=brk.trans_type
+JOIN
+  (SELECT PAY_PROCESS_ID,
+    PAY_PROCESS_DESC,
+    ACCOUNTING_FOR_OFFICE_ID,
+    PAY_BILL_GROUP_ID
+  FROM hrm_pay_reg_bill_process_mst
+  )PROC
+ON proc.PAY_PROCESS_ID=brk.PAY_PROCESS_ID
+JOIN
+  (SELECT PAY_BILL_GROUP_ID,
+    PAY_BILL_GROUP_DESC,
+    OFFICE_ID
+  FROM hrm_pay_bill_group_mst
+  )grp
+ON grp.OFFICE_ID         =proc.ACCOUNTING_FOR_OFFICE_ID
+AND grp.PAY_BILL_GROUP_ID=proc.PAY_BILL_GROUP_ID
+JOIN
+  (SELECT EMPLOYEE_ID,
+    EMPLOYEE_NAME
+    || '.'
+    || EMPLOYEE_INITIAL AS employee_name,
+    DESIGNATION
+  FROM view_employee2
+  )emp
+ON emp.employee_id=brk.employee_id
+LEFT OUTER JOIN
+  (SELECT DA_RATE_SLNO ,
+    EMPLOYEE_ID,
+    TOTAL_DA_ARR_AMT,
+    PAY_PROCESS_ID
+  FROM HRM_PAY_DA_ARREAR_SUMMARY
+  WHERE employee_id =$P{employee_id}::numeric
+  AND PAY_PROCESS_ID=$P{proc_id}::numeric
+  )tot
+ON tot.DA_RATE_SLNO=mst.DA_RATE_SLNO
+ORDER BY employee_id,
+  trans,
+  SALARY_YEAR,
+  SALARY_MONTH]]></queryString>
+
+	<field name="pay_bill_group_id" class="java.lang.String"/>
+	<field name="pay_bill_group_desc" class="java.lang.String"/>
+	<field name="pay_process_id" class="java.math.BigDecimal"/>
+	<field name="pay_process_desc" class="java.lang.String"/>
+	<field name="da_due_percent" class="java.math.BigDecimal"/>
+	<field name="da_drawn_percent" class="java.math.BigDecimal"/>
+	<field name="employee_id" class="java.math.BigDecimal"/>
+	<field name="employee_name" class="java.lang.String"/>
+	<field name="designation" class="java.lang.String"/>
+	<field name="sal_month" class="java.lang.String"/>
+	<field name="salary_month" class="java.math.BigDecimal"/>
+	<field name="salary_year" class="java.math.BigDecimal"/>
+	<field name="basic_pay_amt" class="java.math.BigDecimal"/>
+	<field name="da_arr_due_amt" class="java.math.BigDecimal"/>
+	<field name="da_arr_drawn_amt" class="java.math.BigDecimal"/>
+	<field name="da_arr_diff_amt" class="java.math.BigDecimal"/>
+	<field name="netamt" class="java.math.BigDecimal"/>
+	<field name="trans_type" class="java.lang.String"/>
+	<field name="bp_no" class="java.lang.String"/>
+	<field name="total_da_arr_amt" class="java.math.BigDecimal"/>
+	<field name="trans" class="java.lang.String"/>
+
+	<variable name="basic_total" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{basic_pay_amt}]]></variableExpression>
+	</variable>
+	<variable name="due_amt_total" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{da_arr_due_amt}]]></variableExpression>
+	</variable>
+	<variable name="drawn_amt_total" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{da_arr_drawn_amt}]]></variableExpression>
+	</variable>
+	<variable name="diff_amt_total" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{da_arr_diff_amt}]]></variableExpression>
+	</variable>
+	<variable name="tot_net" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{da_arr_diff_amt}]]></variableExpression>
+	</variable>
+
+		<group  name="employee" >
+			<groupExpression><![CDATA[$F{employee_id}]]></groupExpression>
+			<groupHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="35"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="false" pattern="#,##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="240"
+						y="9"
+						width="163"
+						height="18"
+						forecolor="#080606"
+						key="textField-11"
+						stretchType="RelativeToTallestObject"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{da_arr_drawn_amt}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="#,##0.00" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="374"
+						y="9"
+						width="150"
+						height="18"
+						forecolor="#0B0707"
+						key="textField-14"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{total_da_arr_amt}]]></textFieldExpression>
+				</textField>
+			</band>
+			</groupFooter>
+		</group>
+		<group  name="month" >
+			<groupExpression><![CDATA[$F{sal_month}]]></groupExpression>
+			<groupHeader>
+			<band height="17"  isSplitAllowed="true" >
+				<subreport  isUsingCache="true">
+					<reportElement
+						x="10"
+						y="0"
+						width="303"
+						height="16"
+						forecolor="#120404"
+						key="subreport-1"/>
+					<subreportParameter  name="office_id">
+						<subreportParameterExpression><![CDATA[$P{office_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="proc_id">
+						<subreportParameterExpression><![CDATA[$P{proc_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="SUBREPORT_DIR">
+						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="sal_type">
+						<subreportParameterExpression><![CDATA[$F{trans_type}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="salary_month">
+						<subreportParameterExpression><![CDATA[$F{salary_month}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="emp_id">
+						<subreportParameterExpression><![CDATA[$P{employee_id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression  class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "DA_Arrear_sub_rep_black.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="0"  isSplitAllowed="true" >
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="-2"
+						width="505"
+						height="1"
+						forecolor="#501D55"
+						key="line-8"
+						isRemoveLineWhenBlank="true"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.3" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

@@ -1,0 +1,2338 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="Gpf_slip_new_"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Portrait"
+		 pageWidth="765"
+		 pageHeight="842"
+		 columnWidth="705"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="20"
+		 bottomMargin="20"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="gpf_no" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="nominee" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="opening" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="closing" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="title" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA["/home/twad/twadproject/twadphase2gpf/WebContent/WEB-INF/ReportSrc/"]]></defaultValueExpression>
+	</parameter>
+	<queryString><![CDATA[Select Month_Year,Employee_Id,Gpf_No,Emp_Name,Dob,  
+  Office_Id,Office_Name,Designation,Open_Bal,Imp_Bal_2003,Ref_Inst, Arr_Inst, Withdraw_Type,Imp_Open_Bal,With_Inst,((coalesce(Interest,0)+coalesce(Excess_Interest_Db,0)+coalesce(Missing_Interest_Cr,0))-(coalesce(Excess_Interest_Cr,0)+coalesce(Missing_Interest_Db,0))) As Interest,Accounting_Unit_Name,  
+  ACCOUNTING_UNIT_OFFICE_ID, accounting_unit_id,((coalesce(imp_interest,0)+coalesce(missing_interest_imp_CR,0)+coalesce(excess_interest_imp_DB,0))-(coalesce(excess_interest_imp_CR,0)+coalesce(missing_interest_imp_DB,0))) as imp_interest,miss_amt, ac_month,ac_year,Rel_Month_Year,sum_sub, sum_ref,sum_arr,Withdrwal_Amount,
+  Imp_Amt_Cr,Imp_Amt_Db,Imp_Amt2003_Cr,Imp_Amt2003_Db,Excess_Interest_Cr,Excess_Interest_Db, Missing_Interest_Cr,Missing_Interest_Db,Excess_Interest_Imp_Cr, Missing_Interest_Imp_Cr,Missing_Interest_Imp_Db
+  ,Miss_Cr_Amt,Miss_Db_Amt,Miss_Imp_Cr_Amt,Miss_Imp_Db_Amount,Excess_Cr_Amt,Excess_Db_Amt,Excess_Imp_Cr_Amt,Excess_Imp_Db_Amount,Excess_Interest_Imp_Db,Tot_Ms_S_Cr_Amt,Tot_Ms_R_Cr_Amt,Tot_Ms_A_Cr_Amt,Tot_Ex_S_Cr_Amt,Tot_Ex_R_Cr_Amt,Tot_Ex_A_Cr_Amt,Tot_Ref,Tot_Sub,Tot_Arr,(coalesce(Tot_Sub,0)+coalesce(Tot_Ms_S_Cr_Amt,0)+coalesce(Tot_Ex_S_Cr_Amt,0)) As Tot_Subs,
+  (coalesce(tot_ref,0)+coalesce(tot_ex_r_cr_amt,0)+coalesce(tot_ms_r_cr_amt,0)) as tot_refu,(coalesce(tot_arr,0)+coalesce(tot_ms_a_cr_amt,0)+coalesce(tot_ex_a_cr_amt,0)) as tot_arr,tot_impound_CR,tot_impound_db,tot_imp2003_db,
+  (coalesce(tot_impound_CR,0)+coalesce(missing_interest_imp_CR,0)+coalesce(excess_interest_imp_DB,0)) AS TOTIMPREG_CR,(coalesce(tot_impound_DB,0)+coalesce(missing_interest_imp_DB,0)+coalesce(excess_interest_imp_CR,0)) AS TOTIMPREG_DB,
+  Excess_Int_Imp2003_Cr,Excess_Int_Imp2003_Db,Miss_Interest_Imp2003_Cr,Miss_Interest_Imp2003_Db,(coalesce(Tot_Imp2003_Cr,0)+coalesce(Miss_Interest_Imp2003_Cr,0)+coalesce(Excess_Int_Imp2003_Db,0)) As Tot_Imp2003_Cr,
+  (coalesce(Tot_Imp2003_Db,0)+coalesce(Miss_Interest_Imp2003_Db,0)+coalesce(Excess_Int_Imp2003_Cr,0)) As Ttot_Imp2003_Db,(coalesce(Tot_With_Amount,0)+coalesce(Miss_Db_Amt,0)+coalesce(Excess_Cr_Amt,0)) As Tot_With_Amount,((coalesce(Open_Bal,0)+coalesce(Tot_Sub,0)+coalesce(Tot_Ms_S_Cr_Amt,0)+coalesce(Tot_Ex_S_Cr_Amt,0)+coalesce(Tot_Arr,0)+coalesce(Tot_Ref,0)+coalesce(Interest,0))-coalesce(Tot_With_Amount,0)) As Cb_Reg,
+  (coalesce(Open_Bal,0)+coalesce(Tot_Sub,0)+coalesce(Tot_Ms_S_Cr_Amt,0)+coalesce(Tot_Ex_S_Cr_Amt,0)+coalesce(Tot_Arr,0)+coalesce(Tot_Ref,0)+coalesce(Interest,0)) As Total_Reg,((coalesce(Imp_Open_Bal,0)+coalesce(Tot_Impound_Cr,0)+coalesce(Missing_Interest_Imp_Cr,0)+coalesce(Excess_Interest_Imp_Db,0)+coalesce(Imp_Interest,0))-(coalesce(Tot_Impound_Db,0)+coalesce(Missing_Interest_Imp_Db,0)+coalesce(Excess_Interest_Imp_Cr,0))) As Cb_Impreg,
+  (coalesce(Imp_Open_Bal,0)+coalesce(Tot_Impound_Cr,0)+coalesce(Missing_Interest_Imp_Cr,0)+coalesce(Excess_Interest_Imp_Db,0)+coalesce(Imp_Interest,0)) As Total_Impreg,((coalesce(Imp_Bal_2003,0)+coalesce(Tot_Imp2003_Cr,0)+((coalesce(Miss_Interest_Imp2003_Cr,0) +coalesce(Excess_Int_Imp2003_Db,0))-(coalesce(Miss_Interest_Imp2003_Db,0) -coalesce(Excess_Int_Imp2003_Cr,0))))-(coalesce(Tot_Imp2003_Db,0)+coalesce(Miss_Interest_Imp2003_Db,0)+coalesce(Excess_Int_Imp2003_Cr,0))) As Cb_Imp2003,
+  (coalesce(Imp_Bal_2003,0)+coalesce(tot_imp2003_CR,0)+((coalesce(Miss_Interest_Imp2003_Cr,0) +coalesce(Excess_Int_Imp2003_Db,0))-(coalesce(Miss_Interest_Imp2003_Db,0) -coalesce(Excess_Int_Imp2003_Cr,0)))) As Tot_Imp2003, ((coalesce(Miss_Interest_Imp2003_Cr,0) +coalesce(Excess_Int_Imp2003_Db,0))-(coalesce(Miss_Interest_Imp2003_Db,0) -coalesce(Excess_Int_Imp2003_Cr,0))) As Tot_Int_Imp2003 
+   
+  from (SELECT Month_Year, employee_id, gpf_no,  
+  EMP_NAME,  
+  dob,  
+  office_id,  
+  office_name,  
+  DESIGNATION,  
+  open_bal,  
+  ref_inst,  
+  imp_bal_2003,  
+  arr_inst,  
+  withdraw_type,  
+  imp_open_bal,  
+  with_inst,  
+  interest,  
+  ACCOUNTING_UNIT_NAME,  
+  ACCOUNTING_UNIT_OFFICE_ID,
+  accounting_unit_id,
+  imp_interest,  
+  miss_amt,  
+  aa.ac_month,  
+  aa.ac_year,  
+  CASE  
+    WHEN Rel_Month IS NOT NULL  
+    AND Rel_Year   IS NOT NULL  
+    THEN TO_CHAR(to_date(Rel_Month,'mm'),'mm')  
+      ||'/'  
+      ||Rel_Year  
+    WHEN (Rel_Month    IS NULL  
+    AND Rel_Year       IS NULL)  
+    AND (with_rel_year IS NOT NULL  
+    AND with_rel_month IS NOT NULL)  
+    THEN TO_CHAR(to_date(with_rel_month,'mm'),'mm')  
+      ||'/'  
+      ||with_rel_year  
+    WHEN (with_rel_year IS NULL  
+    AND with_rel_year   IS NULL)  
+    AND (imp_rel_year   IS NOT NULL  
+    AND imp_rel_month   IS NOT NULL)  
+    THEN TO_CHAR(to_date(imp_rel_month,'mm'),'mm')  
+      ||'/'  
+      ||imp_rel_year  
+  END                     AS Rel_Month_Year ,  
+  Sub_Amount     AS sum_sub,  
+  Ref_Amount       AS sum_ref,  
+  arr_amount       AS sum_arr,  
+  Withdrwal_Amount AS Withdrwal_Amount,  
+  CASE  
+    WHEN type_trans ='CR'  
+    AND impound_type='ImpReg'  
+    THEN sumIMPOUND_AMOUNT 
+ 
+  END AS imp_amt_cr,  
+  CASE  
+    WHEN type_trans ='DB'  
+    AND impound_type='ImpReg'  
+    THEN sumIMPOUND_AMOUNT  
+ 
+  END AS imp_amt_DB,  
+  CASE  
+    WHEN type_trans ='CR'  
+    AND impound_type='Imp2003'  
+    THEN sumIMPOUND_AMOUNT  
+
+  END AS imp_amt2003_cr,  
+  CASE  
+    WHEN type_trans ='DB'  
+    AND impound_type='Imp2003'  
+    THEN sumIMPOUND_AMOUNT  
+ 
+  END AS Imp_Amt2003_Db,  
+  Excess_Interest_CR,Excess_Interest_DB,  
+  missing_interest_CR,  missing_interest_DB,  
+  excess_interest_imp_CR,
+   excess_interest_imp_DB,  
+  coalesce(missing_interest_imp_CR,0)missing_interest_imp_CR,coalesce(miss_cr_amt,0)miss_cr_amt,coalesce(miss_db_amt,0)miss_db_amt,coalesce(miss_imp_cr_amt,0)miss_imp_cr_amt,coalesce(miss_imp_db_amount,0)miss_imp_db_amount,
+  coalesce(excess_cr_amt,0)excess_cr_amt,coalesce(excess_db_amt,0)excess_db_amt,coalesce(excess_imp_cr_amt,0)excess_imp_cr_amt,coalesce(excess_imp_db_amount,0)excess_imp_db_amount,
+   coalesce(missing_interest_imp_DB,0)missing_interest_imp_DB,tot_ms_s_cr_amt,tot_ms_r_cr_amt,tot_ms_a_cr_amt,tot_ex_s_cr_amt,tot_ex_r_cr_amt,tot_ex_a_cr_amt,excess_int_imp2003_CR,excess_int_imp2003_DB,miss_interest_imp2003_CR,miss_interest_imp2003_DB
+     
+FROM  
+  (SELECT TO_CHAR(Dat,'mm') AS ac_month,  
+    TO_CHAR(Dat,'yyyy')     AS ac_year,  
+    TO_CHAR(Dat,'mm/yyyy')  AS Month_Year  
+  FROM  
+    (SELECT To_Date(TO_CHAR(Add_Months(To_Date('01-04-'  
+      ||  
+      (SELECT TO_CHAR(SUBSTR('2008-2009',Instr('2008-2009','-')+1)) AS Slip_Year  
+      FROM Hrm_Gpf_Last_Slip_Issued  
+      ), 'DD-MM-YYYY'),Rownum-1),'dd-Mon-yyyy'),'dd-MON-yyyy') AS Dat  
+    FROM All_Objects  
+    )  
+  WHERE Dat<= ('31-MAR-2010')  
+  )Aa  
+Left Outer Join  
+  (Select Case When Sub_Amount>0 Then Sub_Amount End As Sub_Amount,  
+    case when arr_amount>0 then arr_amount End As arr_amount,  
+    Rel_Year         AS rel_year,  
+    Rel_Month        As Rel_Month,  
+   case when Ref_Amount>0 then Ref_Amount End As Ref_Amount,  
+   case when REF_TOT_INST>0 then REF_INST_NO  
+    ||'/'  
+    ||Ref_Tot_Inst Else ' ' End As Ref_Inst,  
+   case when ARR_TOT_INST>0 then  ARR_INST_NO  
+    ||'/'  
+    ||ARR_TOT_INST Else ' ' End  AS arr_inst,  
+    TO_CHAR(to_date(ac_month,'mm'),'mm')  
+    ||'/'  
+    ||Ac_year AS Ac_Month_Year,  
+    gpf_no  
+  FROM Hrm_Gpf_Subscriptionnew_temp 
+  WHERE Gpf_No  =9515 and PROCESS_FLOW_ID='FR' 
+  AND ((Ac_year = 2009  
+  AND ac_month >=4)  
+  OR (ac_year   =2010  
+  AND ac_month  <4))  
+  AND Ac_Year BETWEEN  
+    (SELECT to_number (SUBSTR('2008-2009',Instr('2008-2009','-')+1)) AS Slip_Year  
+    FROM Hrm_Gpf_Last_Slip_Issued  
+    )  
+  AND (SELECT (TO_CHAR(now(), 'YYYY'))::numeric AS Current_Year)  
+  ORDER BY Rel_Year,  
+    Rel_Month  
+  )bb  
+ON bb.Ac_Month_Year=aa.Month_Year  
+LEFT OUTER JOIN  
+  (SELECT Withdrwal_Amount,  
+    Rel_Year  AS with_rel_year,  
+    Rel_Month AS with_rel_month,  
+    gpf_no,  
+    TO_CHAR(to_date(w_ac_month,'mm'),'mm')  
+    ||'/'  
+    ||w_Ac_year AS Ac_Month_Year,  
+    with_inst,  
+    withdraw_type,miss_cr_amt,miss_db_amt,miss_imp_cr_amt,miss_imp_db_amount,excess_cr_amt,excess_db_amt,excess_imp_cr_amt,excess_imp_db_amount ,tot_ms_s_cr_amt,tot_ms_r_cr_amt,tot_ms_a_cr_amt,tot_ex_s_cr_amt,tot_ex_r_cr_amt,tot_ex_a_cr_amt
+   
+    
+   
+    
+  FROM  
+    (SELECT Withdrwal_Amount AS Withdrwal_Amount,  
+      withd_inst_no  
+      ||'/'  
+      ||withd_tot_inst AS with_inst,  
+      Ac_Month         AS w_ac_month,  
+      Ac_Year          AS w_ac_year,  
+      rel_year,  
+      rel_month,  
+      gpf_no,  
+      withdraw_type  
+    FROM Hrm_Gpf_Withdrawalnew  
+    WHERE ((Ac_year = 2009  
+    AND ac_month   >=4)  
+    OR (ac_year     =2010  
+    AND ac_month    <4))  
+    AND Gpf_No      =9515  
+    )hj left outer join 
+    (select ggpf_nos, sum(miss_imp_cr_amt)miss_imp_cr_amt,sum(miss_imp_db_amount)miss_imp_db_amount,sum(miss_cr_amt)miss_cr_amt,sum(miss_db_amt)miss_db_amt,sum(ms_s_cr_amt)tot_ms_s_cr_amt,sum(ms_r_cr_amt)tot_ms_r_cr_amt,sum(ms_a_cr_amt)as tot_ms_a_cr_amt
+    from(
+Select rel_mm_yyyy,gpf_no as ggpf_nos,aa.serial_no ,
+ac_mm_yyyy,case when (TRANS_TYPE='CR' and CATEGORY='Regular') then (coalesce(amount,0)) end as miss_cr_amt, case when (TRANS_TYPE='DB' and CATEGORY='Regular') then (coalesce(amount,0)) end as miss_db_amt ,
+case when (TRANS_TYPE='CR' and CATEGORY='ImpReg') then (coalesce(amount,0)) end as miss_imp_cr_amt, case when (TRANS_TYPE='DB' and CATEGORY='ImpReg') then (coalesce(amount,0)) end as miss_imp_db_amount ,
+missing_interest,case when (TRANS_TYPE='CR' and CATEGORY='Regular' and SLIP_PRINT_UNDER='S') then coalesce(amount,0) end as ms_s_cr_amt,case when (TRANS_TYPE='CR' and CATEGORY='Regular' and SLIP_PRINT_UNDER='R') then coalesce(amount,0) end as ms_r_cr_amt,case when (TRANS_TYPE='CR' and CATEGORY='Regular' and SLIP_PRINT_UNDER='A') then coalesce(amount,0) end as ms_a_cr_amt
+from
+(
+SELECT a.ho_jrnl_mst_id AS HO_JRNL_MST_ID,
+JOURNAL_REF_NO,
+rel_mm_yyyy,
+coalesce(amount,0) as amount,
+TRANS_TYPE,
+CATEGORY, SLIP_PRINT_UNDER,
+SERIAL_NO,gpf_no,ac_mm_yyyy
+FROM
+(SELECT ho_jrnl_mst_id,
+( to_char(to_date(REL_MONTH,'mm'),'mm') ||'/' ||REL_YEAR) as rel_mm_yyyy,
+AMOUNT,
+TRANS_TYPE,
+CATEGORY,
+SERIAL_NO,gpf_no, SLIP_PRINT_UNDER
+FROM HRM_GPF_missing_CR_DB_CON
+WHERE INTEREST_CALCULATED_STATUS='Y'
+)a
+LEFT OUTER JOIN
+(SELECT ho_jrnl_mst_id,
+JOURNAL_REF_NO ,to_char(JOURNAL_REF_DATE,'mm/yyyy') as ac_mm_yyyy
+FROM HRM_GPF_missing_CR_DB_MST
+WHERE PROCESS_FLOW_STATUS_ID='FR'
+)b
+ON a.ho_jrnl_mst_id=b.ho_jrnl_mst_id )aa
+
+inner join
+(SELECT SUM(INTEREST_VALUE) AS missing_interest,
+serial_no
+FROM HRM_GPF_missing_INTEREST
+WHERE PROCESS_FLOW_STATUS_ID='FR'
+
+GROUP BY serial_no
+)bb ON bb.serial_no=aa.serial_no
+)group by ggpf_nos
+)jk on jk.ggpf_nos=hj.gpf_no
+left outer join 
+(select ppgpfno, sum(excess_imp_cr_amt)excess_imp_cr_amt,sum(excess_imp_db_amount)excess_imp_db_amount,sum(excess_cr_amt)excess_cr_amt,sum(excess_db_amt)excess_db_amt,sum(ex_s_cr_amt)tot_ex_s_cr_amt,sum(ex_r_cr_amt)tot_ex_r_cr_amt,sum(ex_a_cr_amt)tot_ex_a_cr_amt from(
+Select rel_mm_yyyy,gpf_no as ppgpfno,aa.serial_no ,
+ac_mm_yyyy,case when (TRANS_TYPE='CR' and CATEGORY='Regular') then (coalesce(amount,0)) end as excess_cr_amt, case when (TRANS_TYPE='DB' and CATEGORY='Regular') then (coalesce(amount,0)) end as excess_db_amt ,
+case when (TRANS_TYPE='CR' and CATEGORY='ImpReg') then (coalesce(amount,0)) end as excess_imp_cr_amt, case when (TRANS_TYPE='DB' and CATEGORY='ImpReg') then (coalesce(amount,0)) end as excess_imp_db_amount ,
+excess_interest,case when (TRANS_TYPE='DB' and CATEGORY='Regular' and SLIP_PRINT_UNDER='S') then coalesce(amount,0) end as ex_s_cr_amt,case when (TRANS_TYPE='DB' and CATEGORY='Regular' and SLIP_PRINT_UNDER='R') then coalesce(amount,0) end as ex_r_cr_amt,case when (TRANS_TYPE='DB' and CATEGORY='Regular' and SLIP_PRINT_UNDER='A') then coalesce(amount,0) end as ex_a_cr_amt
+from
+(
+SELECT a.ho_jrnl_mst_id AS HO_JRNL_MST_ID,
+JOURNAL_REF_NO,
+rel_mm_yyyy,
+coalesce(amount,0) as amount,SLIP_PRINT_UNDER,
+TRANS_TYPE,
+CATEGORY,
+SERIAL_NO,gpf_no,ac_mm_yyyy
+FROM
+(SELECT ho_jrnl_mst_id,
+( to_char(to_date(REL_MONTH,'mm'),'mm') ||'/' ||REL_YEAR) as rel_mm_yyyy,
+AMOUNT,
+TRANS_TYPE,
+CATEGORY,
+SERIAL_NO,gpf_no,SLIP_PRINT_UNDER
+FROM HRM_GPF_excess_CR_DB_CON
+WHERE INTEREST_CALCULATED_STATUS='Y'
+)a
+LEFT OUTER JOIN
+(SELECT ho_jrnl_mst_id,
+JOURNAL_REF_NO ,to_char(JOURNAL_REF_DATE,'mm/yyyy') as ac_mm_yyyy
+FROM HRM_GPF_excess_CR_DB_MST
+WHERE PROCESS_FLOW_STATUS_ID='FR'
+)b
+ON a.ho_jrnl_mst_id=b.ho_jrnl_mst_id )aa
+
+inner join
+(SELECT SUM(INTEREST_VALUE) AS excess_interest,
+serial_no
+FROM HRM_GPF_excess_INTEREST
+WHERE PROCESS_FLOW_STATUS_ID='FR'
+
+GROUP BY serial_no
+)bb ON bb.serial_no=aa.serial_no
+)group by ppgpfno
+) klj on klj.ppgpfno=hj.gpf_no
+  )dd  
+ON (aa.Month_Year=dd.Ac_Month_Year)  
+LEFT OUTER JOIN  
+  (SELECT sumIMPOUND_AMOUNT,  
+    rel_year  AS imp_rel_year,  
+    rel_month AS imp_rel_month,  
+    impound_type,  
+    type_trans,  
+    TO_CHAR(to_date(ac_month,'mm'),'mm')  
+    ||'/'  
+    ||Ac_year AS Ac_Month_Year,  
+    gpf_no  
+  FROM  
+    (SELECT IMPOUND_AMOUNT AS sumIMPOUND_AMOUNT,  
+      Ac_Month,  
+      Ac_Year,  
+      rel_year,  
+      rel_month,  
+      gpf_no,  
+      impound_type,  
+      type_trans  
+    FROM HRM_GPF_IMPOUND_DISBNEW  
+    WHERE ((Ac_year = 2009  
+    AND ac_month   >=4)  
+    OR (ac_year     =2010  
+    AND ac_month    <4))  
+    AND Gpf_No      =9515  
+    )  
+  )ee  
+ON (aa.Month_Year=ee.Ac_Month_Year)  
+LEFT OUTER JOIN  
+  (SELECT gpf_no                   AS gpfno1 ,  
+    OPENING_BALANCE_REGULAR AS open_bal  
+  FROM hrm_gpf_regular_ob  
+  WHERE FINANCIAL_YEAR='2009-2010'  
+  )h  
+ON bb.gpf_no=h.gpfno1  
+LEFT OUTER JOIN  
+  (SELECT GPF_NO AS GPF_NO4,  
+    IMPOUND_TYPE_ID,  
+    OPENING_BALANCE AS imp_open_bal  
+  FROM HRM_GPF_IMPOUND_OB  
+  WHERE FINANCIAL_YEAR='2009-2010'  
+  AND IMPOUND_TYPE_ID ='ImpReg'  
+  )p  
+ON p.GPF_NO4=bb.gpf_no  
+LEFT OUTER JOIN  
+  (SELECT GPF_NO AS iGPF_NO,  
+    IMPOUND_TYPE_ID,  
+    OPENING_BALANCE AS imp_bal_2003  
+  FROM HRM_GPF_IMPOUND_OB  
+  WHERE FINANCIAL_YEAR='2009-2010'  
+  AND IMPOUND_TYPE_ID ='Imp2003'  
+  )p1  
+ON p1.iGPF_NO=bb.gpf_no  
+LEFT OUTER JOIN  
+  (SELECT gpf_no           AS gpf_no5,  
+    interest_amount AS interest  
+  FROM hrm_gpf_int_credited  
+  WHERE FIN_YEAR   ='2009-2010'  
+  AND INTEREST_TYPE='Reg'  
+  )q  
+ON bb.gpf_no=q.gpf_no5  
+LEFT OUTER JOIN  
+  (SELECT gpf_no AS gpf_no6,  
+    trans_type,  
+    amount AS miss_amt,  
+    INTEREST_CALCULATED_STATUS  
+  FROM HRM_GPF_MISSING_CR_DB_CON  
+  WHERE ((rel_year = 2009  
+  AND rel_month   >=4)  
+  OR (rel_year     =2010  
+  AND rel_month    <4))  
+  )v  
+ON v.gpf_no6=bb.gpf_no  
+LEFT OUTER JOIN  
+  (SELECT gpf_no           AS gpf_no5,  
+    interest_amount AS imp_interest  
+  FROM hrm_gpf_int_credited  
+  WHERE FIN_YEAR   ='2009-2010'  
+  AND INTEREST_TYPE='Imp'  
+  )q1  
+ON bb.gpf_no=q1.gpf_no5  
+LEFT OUTER JOIN  
+  (SELECT Egpf_No,  
+    SUM(excess_interest_CR)AS excess_interest_CR,
+    sum(excess_interest_DB) as excess_interest_DB
+  FROM  
+    (SELECT gpf_no                           AS Egpf_no,  
+      case when TRANS_TYPE='CR' then excess_interest end as  excess_interest_CR, 
+       case when TRANS_TYPE='DB' then excess_interest end  as  excess_interest_DB
+   
+    FROM  
+      (SELECT a.ho_jrnl_mst_id AS HO_JRNL_MST_ID,  
+        JOURNAL_REF_NO,  
+        REL_MONTH,  
+        REL_YEAR,  
+        AMOUNT,  
+        TRANS_TYPE,  
+        Category,  
+        SERIAL_NO,  
+        gpf_no,  
+        journal_ref_date  
+      FROM  
+        (SELECT ho_jrnl_mst_id,  
+          REL_MONTH,  
+          REL_YEAR,  
+          AMOUNT,  
+          TRANS_TYPE,  
+          CATEGORY,  
+          SERIAL_NO,  
+          gpf_no  
+        FROM HRM_GPF_EXCESS_CR_DB_CON  
+        WHERE INTEREST_CALCULATED_STATUS='Y'  
+        )a  
+      LEFT OUTER JOIN  
+        (SELECT Ho_Jrnl_Mst_Id,  
+          JOURNAL_REF_NO ,  
+          journal_ref_date  
+        FROM HRM_GPF_EXCESS_CR_DB_MST  
+        WHERE PROCESS_FLOW_STATUS_ID='FR'  
+        )B  
+      ON a.ho_jrnl_mst_id=b.ho_jrnl_mst_id  
+      WHERE TO_CHAR(journal_ref_date,'mm/yyyy' )='03/2010'  
+      )oo  
+    INNER JOIN  
+      (SELECT SUM(INTEREST_VALUE) AS excess_interest,  
+        serial_no  
+      FROM HRM_GPF_EXCESS_INTEREST  
+      WHERE PROCESS_FLOW_STATUS_ID='FR'  
+      AND CATEGORY               IN ('Regular')  
+      GROUP BY serial_no  
+      )vv  
+    ON vv.serial_no=oo.serial_no  
+    )  
+  GROUP BY Egpf_no  
+  )q3 ON q3.Egpf_no=bb.gpf_no  
+LEFT OUTER JOIN  
+  (SELECT SUM(missing_interest_CR) AS missing_interest_CR,
+  SUM(missing_interest_DB) AS missing_interest_DB,
+    mgpf_no  
+  FROM  
+    (SELECT gpf_no                            AS mgpf_no,  
+      case when trans_type='CR' then missing_interest end AS missing_interest_CR,  
+       case when trans_type='DB' then missing_interest end AS missing_interest_DB, 
+      trans_type                              AS missing_trans_type  
+    FROM  
+      (SELECT a.ho_jrnl_mst_id AS HO_JRNL_MST_ID,  
+        JOURNAL_REF_NO,  
+        AMOUNT,  
+        TRANS_TYPE,  
+        CATEGORY,  
+        SERIAL_NO,  
+        gpf_no  
+      FROM  
+        (SELECT ho_jrnl_mst_id,  
+          AMOUNT,  
+          TRANS_TYPE,  
+          CATEGORY,  
+          SERIAL_NO,  
+          gpf_no  
+        FROM HRM_GPF_missing_CR_DB_CON  
+        WHERE INTEREST_CALCULATED_STATUS='Y'  
+        )a  
+      LEFT OUTER JOIN  
+        (SELECT ho_jrnl_mst_id,  
+          JOURNAL_REF_NO  
+        FROM HRM_GPF_missing_CR_DB_MST  
+        WHERE PROCESS_FLOW_STATUS_ID='FR' 
+          and  TO_CHAR(journal_ref_date,'mm/yyyy' )='03/2010'
+        )b  
+      ON a.ho_jrnl_mst_id=b.ho_jrnl_mst_id  
+      )oo  
+    INNER JOIN  
+      (SELECT SUM(INTEREST_VALUE) AS missing_interest,  
+        serial_no  
+      FROM HRM_GPF_missing_INTEREST  
+      WHERE PROCESS_FLOW_STATUS_ID='FR'  
+      AND CATEGORY               IN ('Regular')  
+      GROUP BY serial_no  
+      )Vv  
+    ON Vv.Serial_No=Oo.Serial_No  
+    )  
+  GROUP BY Mgpf_no  
+  )Q4 ON Q4.Mgpf_No=Bb.Gpf_No  
+LEFT OUTER JOIN  
+  (SELECT SUM(excess_interest_imp_CR)AS excess_interest_imp_CR, 
+  SUM(excess_interest_imp_DB)AS excess_interest_imp_DB, 
+  SUM(excess_interest_imp2003_CR)AS excess_int_imp2003_CR, 
+  SUM(excess_interest_imp2003_DB)AS excess_int_imp2003_DB,
+    Egpf_No1  
+  FROM  
+    (SELECT gpf_no                           AS Egpf_no1,  
+      case when trans_type='CR'  and oo.CATEGORY='Impound' then excess_interest end  AS excess_interest_imp_CR,  
+       case when trans_type='DB' and oo.CATEGORY='Impound'  then excess_interest end  AS excess_interest_imp_DB,
+        case when trans_type='CR'  and oo.CATEGORY='Imp2003' then excess_interest end  AS excess_interest_imp2003_CR,  
+       case when trans_type='DB' and oo.CATEGORY='Imp2003'  then excess_interest end  AS excess_interest_imp2003_DB,
+      TRANS_TYPE                             AS excess_TRANS_TYPE1  
+    FROM  
+      (SELECT a.ho_jrnl_mst_id AS HO_JRNL_MST_ID,  
+        JOURNAL_REF_NO,  
+        REL_MONTH,  
+        REL_YEAR,  
+        AMOUNT,  
+        TRANS_TYPE,  
+        CATEGORY,  
+        SERIAL_NO,  
+        gpf_no  
+      FROM  
+        (SELECT ho_jrnl_mst_id,  
+          REL_MONTH,  
+          REL_YEAR,  
+          AMOUNT,  
+          TRANS_TYPE,  
+          CATEGORY,  
+          SERIAL_NO,  
+          gpf_no  
+        FROM HRM_GPF_EXCESS_CR_DB_CON  
+        WHERE INTEREST_CALCULATED_STATUS='Y'  
+        )a  
+      LEFT OUTER JOIN  
+        (SELECT ho_jrnl_mst_id,  
+          JOURNAL_REF_NO  
+        FROM HRM_GPF_EXCESS_CR_DB_MST  
+        WHERE PROCESS_FLOW_STATUS_ID='FR' and  TO_CHAR(journal_ref_date,'mm/yyyy' )='03/2010'
+        )b  
+      ON a.ho_jrnl_mst_id=b.ho_jrnl_mst_id  
+      )oo  
+    INNER JOIN  
+      (SELECT SUM(INTEREST_VALUE) AS excess_interest, CATEGORY,
+        serial_no  
+      FROM HRM_GPF_EXCESS_INTEREST  
+      WHERE PROCESS_FLOW_STATUS_ID='FR'  
+      AND CATEGORY               IN ('Impound','Imp2003')  
+      GROUP BY Serial_No ,CATEGORY 
+      )vv  
+    ON vv.serial_no=oo.serial_no  
+    )  
+  GROUP BY Egpf_No1  
+  )Qq ON Qq.Egpf_No1=Bb.Gpf_No  
+LEFT OUTER JOIN  
+  (SELECT SUM(missing_interest_imp_CR)AS missing_interest_imp_CR, 
+     SUM(missing_interest_imp_DB)AS missing_interest_imp_DB,
+     sum(miss_interest_imp2003_CR) as miss_interest_imp2003_CR,
+    sum(miss_interest_imp2003_DB) as miss_interest_imp2003_DB,
+    mgpf_no1  
+  FROM  
+    (SELECT gpf_no                              AS mgpf_no1,  
+     case when (trans_type='CR' and oo.CATEGORY='Impound' ) then missing_interest_imp end as missing_interest_imp_CR, 
+       case when (trans_type='DB' and oo.CATEGORY='Impound') then missing_interest_imp end as missing_interest_imp_DB,
+        case when (trans_type='CR'  and oo.CATEGORY='Imp2003') then missing_interest_imp end AS miss_interest_imp2003_CR, 
+        case when (trans_type='DB'  and oo.CATEGORY='Imp2003') then missing_interest_imp end AS miss_interest_imp2003_DB,
+      TRANS_TYPE                                AS miss_TRANS_TYPE_imp  
+    FROM  
+      (SELECT a.ho_jrnl_mst_id AS HO_JRNL_MST_ID,  
+        JOURNAL_REF_NO,  
+        REL_MONTH,  
+        REL_YEAR,  
+        AMOUNT,  
+        TRANS_TYPE,  
+        CATEGORY,  
+        SERIAL_NO,  
+        gpf_no  
+      FROM  
+        (SELECT ho_jrnl_mst_id,  
+          REL_MONTH,  
+          REL_YEAR,  
+          AMOUNT,  
+          TRANS_TYPE,  
+          CATEGORY,  
+          SERIAL_NO,  
+          gpf_no  
+        FROM HRM_GPF_missing_CR_DB_CON  
+        WHERE INTEREST_CALCULATED_STATUS='Y'  
+        )a  
+      LEFT OUTER JOIN  
+        (SELECT ho_jrnl_mst_id,  
+          JOURNAL_REF_NO  
+        FROM HRM_GPF_missing_CR_DB_MST  
+        WHERE PROCESS_FLOW_STATUS_ID='FR'  
+         and  TO_CHAR(journal_ref_date,'mm/yyyy' )='03/2010'
+        )B  
+      ON a.ho_jrnl_mst_id=b.ho_jrnl_mst_id  
+      )oo  
+    INNER JOIN  
+      (SELECT SUM(INTEREST_VALUE) AS missing_interest_imp,CATEGORY,  
+        serial_no  
+      FROM HRM_GPF_missing_INTEREST  
+      WHERE PROCESS_FLOW_STATUS_ID='FR'  
+      AND CATEGORY               IN ('Impound','Imp2003')  
+      GROUP BY Serial_No ,CATEGORY 
+      )Vv  
+    ON Vv.Serial_No=Oo.Serial_No  
+    )  
+  GROUP BY mgpf_no1  
+  )Q6 ON Q6.Mgpf_No1=Bb.Gpf_No  
+LEFT OUTER JOIN  
+  (SELECT employee_id,  
+    gpf_no,  
+    (employee_name  
+    ||'.'  
+    ||employee_initial)                 AS EMP_NAME,  
+    TO_CHAR(DATE_OF_BIRTH,'dd/mm/yyyy') AS dob  
+  FROM hrm_mst_employees  
+  WHERE gpf_no=9515  
+  )a  
+ON (a.gpf_no=bb.gpf_no)  
+OR (a.gpf_no=dd.gpf_no)  
+LEFT OUTER JOIN  
+  (SELECT employee_id AS empid,  
+    designation_id ,  
+    office_id  
+  FROM hrm_emp_current_posting  
+  )b  
+ON a.employee_id=b.empid  
+LEFT OUTER JOIN  
+  ( SELECT office_id AS offid,office_name FROM com_mst_offices  
+  )c  
+ON c.offid=b.office_id  
+LEFT OUTER JOIN  
+  ( SELECT designation_id AS desig,DESIGNATION FROM hrm_mst_designations  
+  )d  
+ON d.desig=b.designation_id  
+LEFT OUTER JOIN  
+  (SELECT accounting_unit_id,  
+    ACCOUNTING_UNIT_NAME,  
+    ACCOUNTING_UNIT_OFFICE_ID  
+  FROM FAS_MST_ACCT_UNITS  
+  WHERE accounting_unit_id NOT IN (999,5,6)  
+  )r  
+ON r.ACCOUNTING_UNIT_OFFICE_ID=b.office_id  
+WHERE (sub_amount            <>0  
+OR ref_amount                <>0  
+OR Withdrwal_Amount          <>0)  
+ORDER BY Ac_Year,  
+  Ac_Month,  
+  Rel_Year,  
+  Rel_Month
+  )fin
+  left outer join
+  (select sum(SUB_AMOUNT) tot_sub,sum(ref_amount)tot_ref,sum(ARR_AMOUNT) tot_arr,gpf_no as sum_gpf from HRM_GPF_SUBSCRIPTIONNEW_TEMP
+ WHERE  PROCESS_FLOW_ID='FR' 
+  AND ((Ac_year = 2009  
+  AND ac_month >=4)  
+  OR (ac_year   =2010  
+  AND ac_month  <4))
+  group by gpf_no
+  )sum_subscription
+  on fin.gpf_no=sum_subscription.sum_gpf
+  left outer join
+  (
+  select case when (TYPE_TRANS='CR' and IMPOUND_TYPE='ImpReg') then (coalesce(tot_impound,0)) end as tot_impound_CR, case when (TYPE_TRANS='DB' and IMPOUND_TYPE='ImpReg') then (coalesce(tot_impound,0)) end as tot_impound_db,
+  case when (TYPE_TRANS='CR' and IMPOUND_TYPE='Imp2003') then (coalesce(tot_impound,0)) end as tot_imp2003_CR, case when (TYPE_TRANS='DB' and IMPOUND_TYPE='Imp2003') then (coalesce(tot_impound,0)) end as tot_imp2003_db,sumimpgpf FROM
+ (
+  select sum(IMPOUND_AMOUNT) as tot_impound,gpf_no as sumimpgpf,TYPE_TRANS, IMPOUND_TYPE from HRM_GPF_IMPOUND_DISBNEW where PROCESS_FLOW_ID='FR'
+  and   ( (Ac_year = 2009  
+    AND ac_month   >=4)  
+    OR (ac_year     =2010  
+    AND ac_month    <4))  
+    group by gpf_no,IMPOUND_TYPE,TYPE_TRANS
+    )
+    )imp
+    on imp.sumimpgpf=fin.gpf_no
+    left outer join
+    (
+    SELECT sum(Withdrwal_Amount) AS tot_With_Amount,  
+     gpf_no as with_gpfno
+    FROM Hrm_Gpf_Withdrawalnew  
+    WHERE ((Ac_year = 2009  
+    AND ac_month   >=4)  
+    OR (ac_year     =2010  
+    AND ac_month    <4)) 
+    group by gpf_no
+    )withd
+    
+  On Withd.With_Gpfno=Fin.Gpf_No
+]]></queryString>
+
+	<field name="MONTH_YEAR" class="java.lang.String"/>
+	<field name="EMPLOYEE_ID" class="java.math.BigDecimal"/>
+	<field name="GPF_NO" class="java.math.BigDecimal"/>
+	<field name="EMP_NAME" class="java.lang.String"/>
+	<field name="DOB" class="java.lang.String"/>
+	<field name="OFFICE_ID" class="java.math.BigDecimal"/>
+	<field name="OFFICE_NAME" class="java.lang.String"/>
+	<field name="DESIGNATION" class="java.lang.String"/>
+	<field name="OPEN_BAL" class="java.math.BigDecimal"/>
+	<field name="IMP_BAL_2003" class="java.math.BigDecimal"/>
+	<field name="REF_INST" class="java.lang.String"/>
+	<field name="ARR_INST" class="java.lang.String"/>
+	<field name="WITHDRAW_TYPE" class="java.lang.String"/>
+	<field name="IMP_OPEN_BAL" class="java.math.BigDecimal"/>
+	<field name="WITH_INST" class="java.lang.String"/>
+	<field name="INTEREST" class="java.math.BigDecimal"/>
+	<field name="ACCOUNTING_UNIT_NAME" class="java.lang.String"/>
+	<field name="ACCOUNTING_UNIT_OFFICE_ID" class="java.math.BigDecimal"/>
+	<field name="ACCOUNTING_UNIT_ID" class="java.math.BigDecimal"/>
+	<field name="IMP_INTEREST" class="java.math.BigDecimal"/>
+	<field name="MISS_AMT" class="java.math.BigDecimal"/>
+	<field name="AC_MONTH" class="java.lang.String"/>
+	<field name="AC_YEAR" class="java.lang.String"/>
+	<field name="REL_MONTH_YEAR" class="java.lang.String"/>
+	<field name="SUM_SUB" class="java.math.BigDecimal"/>
+	<field name="SUM_REF" class="java.math.BigDecimal"/>
+	<field name="SUM_ARR" class="java.math.BigDecimal"/>
+	<field name="WITHDRWAL_AMOUNT" class="java.lang.Double"/>
+	<field name="IMP_AMT_CR" class="java.math.BigDecimal"/>
+	<field name="IMP_AMT_DB" class="java.math.BigDecimal"/>
+	<field name="IMP_AMT2003_CR" class="java.math.BigDecimal"/>
+	<field name="IMP_AMT2003_DB" class="java.math.BigDecimal"/>
+	<field name="EXCESS_INTEREST_CR" class="java.math.BigDecimal"/>
+	<field name="EXCESS_INTEREST_DB" class="java.math.BigDecimal"/>
+	<field name="MISSING_INTEREST_CR" class="java.math.BigDecimal"/>
+	<field name="MISSING_INTEREST_DB" class="java.math.BigDecimal"/>
+	<field name="EXCESS_INTEREST_IMP_CR" class="java.math.BigDecimal"/>
+	<field name="MISSING_INTEREST_IMP_CR" class="java.math.BigDecimal"/>
+	<field name="MISSING_INTEREST_IMP_DB" class="java.math.BigDecimal"/>
+	<field name="MISS_CR_AMT" class="java.math.BigDecimal"/>
+	<field name="MISS_DB_AMT" class="java.math.BigDecimal"/>
+	<field name="MISS_IMP_CR_AMT" class="java.math.BigDecimal"/>
+	<field name="MISS_IMP_DB_AMOUNT" class="java.math.BigDecimal"/>
+	<field name="EXCESS_CR_AMT" class="java.math.BigDecimal"/>
+	<field name="EXCESS_DB_AMT" class="java.math.BigDecimal"/>
+	<field name="EXCESS_IMP_CR_AMT" class="java.math.BigDecimal"/>
+	<field name="EXCESS_IMP_DB_AMOUNT" class="java.math.BigDecimal"/>
+	<field name="EXCESS_INTEREST_IMP_DB" class="java.math.BigDecimal"/>
+	<field name="TOT_MS_S_CR_AMT" class="java.math.BigDecimal"/>
+	<field name="TOT_MS_R_CR_AMT" class="java.math.BigDecimal"/>
+	<field name="TOT_MS_A_CR_AMT" class="java.math.BigDecimal"/>
+	<field name="TOT_EX_S_CR_AMT" class="java.math.BigDecimal"/>
+	<field name="TOT_EX_R_CR_AMT" class="java.math.BigDecimal"/>
+	<field name="TOT_EX_A_CR_AMT" class="java.math.BigDecimal"/>
+	<field name="TOT_REF" class="java.math.BigDecimal"/>
+	<field name="TOT_SUB" class="java.math.BigDecimal"/>
+	<field name="TOT_ARR" class="java.math.BigDecimal"/>
+	<field name="TOT_SUBS" class="java.math.BigDecimal"/>
+	<field name="TOT_REFU" class="java.math.BigDecimal"/>
+	<field name="TOT_IMPOUND_CR" class="java.math.BigDecimal"/>
+	<field name="TOT_IMP2003_CR" class="java.math.BigDecimal"/>
+	<field name="TOT_IMPOUND_DB" class="java.math.BigDecimal"/>
+	<field name="TOT_IMP2003_DB" class="java.math.BigDecimal"/>
+	<field name="TOTIMPREG_CR" class="java.math.BigDecimal"/>
+	<field name="TOTIMPREG_DB" class="java.math.BigDecimal"/>
+	<field name="EXCESS_INT_IMP2003_CR" class="java.math.BigDecimal"/>
+	<field name="EXCESS_INT_IMP2003_DB" class="java.math.BigDecimal"/>
+	<field name="MISS_INTEREST_IMP2003_CR" class="java.math.BigDecimal"/>
+	<field name="MISS_INTEREST_IMP2003_DB" class="java.math.BigDecimal"/>
+	<field name="TTOT_IMP2003_DB" class="java.math.BigDecimal"/>
+	<field name="TOT_WITH_AMOUNT" class="java.math.BigDecimal"/>
+	<field name="CB_REG" class="java.math.BigDecimal"/>
+	<field name="TOTAL_REG" class="java.math.BigDecimal"/>
+	<field name="CB_IMPREG" class="java.math.BigDecimal"/>
+	<field name="TOTAL_IMPREG" class="java.math.BigDecimal"/>
+	<field name="CB_IMP2003" class="java.math.BigDecimal"/>
+	<field name="TOT_IMP2003" class="java.math.BigDecimal"/>
+	<field name="TOT_INT_IMP2003" class="java.math.BigDecimal"/>
+
+	<variable name="subscript_tot" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[
+$F{SUM_SUB}]]></variableExpression>
+	</variable>
+	<variable name="refund_total" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{SUM_REF}]]></variableExpression>
+	</variable>
+	<variable name="arrear_total" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{SUM_ARR}]]></variableExpression>
+	</variable>
+	<variable name="withdraw_tot" class="java.lang.Double" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{WITHDRWAL_AMOUNT}]]></variableExpression>
+	</variable>
+	<variable name="dep_tot" class="java.lang.String" resetType="Report" calculation="Nothing">
+	</variable>
+	<variable name="imp_dep_tot" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{IMP_AMT_CR}]]></variableExpression>
+	</variable>
+	<variable name="SUM_IMP_AMT_CR_1" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{IMP_AMT_CR}]]></variableExpression>
+	</variable>
+	<variable name="SUM_IMP_AMT_DB_1" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{IMP_AMT_DB}]]></variableExpression>
+	</variable>
+	<variable name="SUM_SUM_SUB_1" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{SUM_SUB}]]></variableExpression>
+	</variable>
+	<variable name="SUM_SUM_REF_1" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{SUM_REF}]]></variableExpression>
+	</variable>
+	<variable name="SUM_SUM_ARR_1" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{SUM_ARR}]]></variableExpression>
+	</variable>
+	<variable name="SUM_MISS_CR_AMT_1" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{MISS_CR_AMT}]]></variableExpression>
+	</variable>
+	<variable name="SUM_MISS_DB_AMT_1" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{MISS_DB_AMT}]]></variableExpression>
+	</variable>
+	<variable name="SUM_MISS_IMP_CR_AMT_1" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{MISS_IMP_CR_AMT}]]></variableExpression>
+	</variable>
+	<variable name="SUM_IMP_AMT_DB_2" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{IMP_AMT_DB}]]></variableExpression>
+	</variable>
+	<variable name="SUM_EXCESS_CR_AMT_1" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{EXCESS_CR_AMT}]]></variableExpression>
+	</variable>
+	<variable name="SUM_EXCESS_DB_AMT_1" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{EXCESS_DB_AMT}]]></variableExpression>
+	</variable>
+	<variable name="SUM_EXCESS_IMP_DB_AMOUNT_1" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{EXCESS_IMP_DB_AMOUNT}]]></variableExpression>
+	</variable>
+	<variable name="SUM_EXCESS_IMP_CR_AMT_1" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{EXCESS_IMP_CR_AMT}]]></variableExpression>
+	</variable>
+	<variable name="SUM_MISS_IMP_DB_AMOUNT_1" class="java.math.BigDecimal" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{MISS_IMP_DB_AMOUNT}]]></variableExpression>
+	</variable>
+	<variable name="totol_reg" class="java.lang.Integer" resetType="Report" calculation="Nothing">
+	</variable>
+	<variable name="total_imp_reg" class="java.lang.Integer" resetType="Report" calculation="Nothing">
+	</variable>
+	<variable name="cb_imp2003" class="java.lang.Integer" resetType="Report" calculation="Nothing">
+	</variable>
+
+		<group  name="gpf_missing" >
+			<groupExpression><![CDATA[$F{GPF_NO}]]></groupExpression>
+			<groupHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="13"  isSplitAllowed="true" >
+				<subreport  isUsingCache="true">
+					<reportElement
+						x="-21"
+						y="6"
+						width="705"
+						height="6"
+						key="subreport-1"/>
+					<subreportParameter  name="gpfno">
+						<subreportParameterExpression><![CDATA[$F{GPF_NO}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="off_id">
+						<subreportParameterExpression><![CDATA[$F{ACCOUNTING_UNIT_ID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression  class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "slip_subReport_miss.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			</groupFooter>
+		</group>
+		<group  name="excess" >
+			<groupExpression><![CDATA[$F{GPF_NO}]]></groupExpression>
+			<groupHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="14"  isSplitAllowed="true" >
+				<subreport  isUsingCache="true">
+					<reportElement
+						x="-22"
+						y="5"
+						width="706"
+						height="9"
+						key="subreport-2"/>
+					<subreportParameter  name="gpfno">
+						<subreportParameterExpression><![CDATA[$F{GPF_NO}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="off_id">
+						<subreportParameterExpression><![CDATA[$F{ACCOUNTING_UNIT_ID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression  class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "slip_subReport_excess.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="107"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="91"
+						y="-1"
+						width="500"
+						height="23"
+						forecolor="#CC3300"
+						key="staticText-1"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica-Bold" size="16" isBold="true"/>
+					</textElement>
+				<text><![CDATA[TAMILNADU WATER SUPPLY AND DRAINAGE BOARD]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="160"
+						y="22"
+						width="346"
+						height="17"
+						forecolor="#CC3300"
+						key="staticText-2"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[31,Kamarajar Salai,Chepauk, Chennai -600 005]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="76"
+						y="62"
+						width="46"
+						height="21"
+						forecolor="#CC3300"
+						key="staticText-4"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[GPF NO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="76"
+						y="85"
+						width="84"
+						height="19"
+						forecolor="#CC3300"
+						key="staticText-5"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[DATE OF BIRTH]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="237"
+						y="62"
+						width="41"
+						height="21"
+						forecolor="#CC3300"
+						key="staticText-6"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[NAME]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="474"
+						y="62"
+						width="83"
+						height="21"
+						forecolor="#CC3300"
+						key="staticText-7"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[Rate of Interest]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="475"
+						y="86"
+						width="117"
+						height="19"
+						forecolor="#CC3300"
+						key="staticText-8"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[(Amount in Rupees)]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="278"
+						y="62"
+						width="190"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{EMP_NAME}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="165"
+						y="85"
+						width="100"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{DOB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="91"
+						y="39"
+						width="533"
+						height="18"
+						forecolor="#DA2525"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font size="12"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{title}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="124"
+						y="62"
+						width="57"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{gpf_no}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						mode="Transparent"
+						x="62"
+						y="72"
+						width="567"
+						height="25"
+						forecolor="#E7F2FB"
+						key="staticText-65"
+						stretchType="RelativeToBandHeight"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Center" rotation="None">
+						<font size="18" isStrikeThrough="false" />
+					</textElement>
+				<text><![CDATA[* This Report is Not Authenticated]]></text>
+				</staticText>
+			</band>
+		</title>
+		<pageHeader>
+			<band height="29"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="0"
+						y="2"
+						width="57"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-9"/>
+					<box leftPadding="3">					<topPen lineWidth="0.75" lineStyle="Solid"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Divn. Code]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="57"
+						y="2"
+						width="50"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-10"/>
+					<box leftPadding="3">					<pen lineWidth="0.0" lineStyle="Solid"/>
+					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Acct. Month]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="107"
+						y="2"
+						width="44"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-11"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Rel. Month]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="151"
+						y="15"
+						width="65"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-12"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Subscription]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="213"
+						y="15"
+						width="54"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-13"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Refund]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="267"
+						y="15"
+						width="40"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-14"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Inst. No]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="306"
+						y="15"
+						width="40"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-15"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Arrear]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="346"
+						y="15"
+						width="40"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-16"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Inst. No]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="386"
+						y="15"
+						width="64"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-17"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[With Drawal]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="450"
+						y="15"
+						width="40"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-18"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica" size="10" isBold="false"/>
+					</textElement>
+				<text><![CDATA[Type]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="489"
+						y="15"
+						width="45"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-19"/>
+					<box>					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Credit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="534"
+						y="15"
+						width="61"
+						height="14"
+						forecolor="#CC3300"
+						key="staticText-20"/>
+					<box>					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Debit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="594"
+						y="2"
+						width="78"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-21"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Reference]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="139"
+						y="-4"
+						width="0"
+						height="0"
+						forecolor="#CC3300"
+						key="staticText-22"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[Static Text]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="151"
+						y="2"
+						width="339"
+						height="13"
+						forecolor="#CC3300"
+						key="staticText-23"/>
+					<box>					<pen lineWidth="1.0" lineStyle="Solid"/>
+					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[G.P. F.(REGULAR)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="489"
+						y="2"
+						width="106"
+						height="13"
+						forecolor="#CC3300"
+						key="staticText-24"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[IMPOUNDED]]></text>
+				</staticText>
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="20"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1"
+						y="5"
+						width="56"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{ACCOUNTING_UNIT_ID}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="107"
+						y="5"
+						width="44"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{REL_MONTH_YEAR}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="151"
+						y="5"
+						width="62"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{SUM_SUB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="213"
+						y="5"
+						width="52"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{SUM_REF}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="346"
+						y="5"
+						width="40"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{ARR_INST}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="450"
+						y="5"
+						width="40"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{WITHDRAW_TYPE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="265"
+						y="5"
+						width="42"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{REF_INST}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="307"
+						y="5"
+						width="39"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{SUM_ARR}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="386"
+						y="5"
+						width="65"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[$F{WITHDRWAL_AMOUNT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="490"
+						y="5"
+						width="44"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_AMT_CR}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="534"
+						y="5"
+						width="61"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_AMT_DB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="59"
+						y="5"
+						width="44"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{MONTH_YEAR}]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="364"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="63"
+						y="10"
+						width="61"
+						height="15"
+						key="staticText-42"
+						positionType="Float"/>
+					<box></box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+				<text><![CDATA[ Total :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="139"
+						y="10"
+						width="75"
+						height="15"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOT_SUBS}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="216"
+						y="10"
+						width="50"
+						height="15"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOT_REF}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="307"
+						y="10"
+						width="39"
+						height="15"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOT_ARR}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="386"
+						y="9"
+						width="66"
+						height="15"
+						key="textField"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOT_WITH_AMOUNT}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="14"
+						y="25"
+						width="658"
+						height="0"
+						key="line-12"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="491"
+						y="9"
+						width="43"
+						height="16"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOTIMPREG_CR}]]></textFieldExpression>
+				</textField>
+				<rectangle>
+					<reportElement
+						x="14"
+						y="24"
+						width="670"
+						height="18"
+						forecolor="#CC3300"
+						backcolor="#CC3300"
+						key="rectangle-1"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<graphicElement stretchType="NoStretch"/>
+				</rectangle>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="250"
+						y="24"
+						width="205"
+						height="18"
+						forecolor="#CC3300"
+						backcolor="#FFFFFF"
+						key="staticText-43"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica-Bold" size="14" isBold="true"/>
+					</textElement>
+				<text><![CDATA[CONSOLIDATED STATEMENT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="14"
+						y="43"
+						width="246"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-44"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica" size="11" isBold="false"/>
+					</textElement>
+				<text><![CDATA[PARTICULARS]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="260"
+						y="43"
+						width="142"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-45"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font size="11"/>
+					</textElement>
+				<text><![CDATA[   GPF (Regular)   ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="402"
+						y="43"
+						width="146"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-46"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font size="11"/>
+					</textElement>
+				<text><![CDATA[            GPF (imp) V PCA                ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="548"
+						y="43"
+						width="136"
+						height="27"
+						forecolor="#CC3300"
+						key="staticText-47"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box>					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font size="11"/>
+					</textElement>
+				<text><![CDATA[GPF(imp-2003) VI PCA  ]]></text>
+				</staticText>
+				<line direction="TopDown">
+					<reportElement
+						x="547"
+						y="70"
+						width="1"
+						height="172"
+						forecolor="#CC3300"
+						key="line-14"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="14"
+						y="61"
+						width="0"
+						height="182"
+						forecolor="#CC3300"
+						key="line-15"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<staticText>
+					<reportElement
+						x="31"
+						y="93"
+						width="29"
+						height="16"
+						forecolor="#CC3300"
+						key="staticText-49"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9" isUnderline="true"/>
+					</textElement>
+				<text><![CDATA[ADD:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="60"
+						y="115"
+						width="96"
+						height="18"
+						forecolor="#CC3300"
+						key="staticText-50"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<text><![CDATA[DEPOSIT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="60"
+						y="135"
+						width="96"
+						height="17"
+						forecolor="#CC3300"
+						key="staticText-51"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<text><![CDATA[INTEREST]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="26"
+						y="154"
+						width="51"
+						height="16"
+						forecolor="#CC3300"
+						key="staticText-52"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<text><![CDATA[TOTAL]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="31"
+						y="170"
+						width="68"
+						height="22"
+						forecolor="#CC3300"
+						key="staticText-53"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9" isUnderline="true"/>
+					</textElement>
+				<text><![CDATA[DEDUCT:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="49"
+						y="193"
+						width="125"
+						height="20"
+						forecolor="#CC3300"
+						key="staticText-54"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+				<text><![CDATA[WITHDRAWAL]]></text>
+				</staticText>
+				<line direction="TopDown">
+					<reportElement
+						x="14"
+						y="242"
+						width="670"
+						height="0"
+						forecolor="#CC3300"
+						key="line-16"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<staticText>
+					<reportElement
+						x="20"
+						y="251"
+						width="281"
+						height="20"
+						forecolor="#CC3300"
+						key="staticText-56"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Name of the  Nominee and relationship to the subscriber :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="22"
+						y="296"
+						width="43"
+						height="18"
+						forecolor="#CC3300"
+						key="staticText-57"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[Date :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="25"
+						y="323"
+						width="47"
+						height="22"
+						forecolor="#CC3300"
+						key="staticText-58"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Left">
+						<font/>
+					</textElement>
+				<text><![CDATA[ Place :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="450"
+						y="298"
+						width="227"
+						height="50"
+						forecolor="#CC3300"
+						key="staticText-59"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[     ADMINISTRATIVE OFFICE CUM
+ASSISTANT SECRETARY (GPF) INCHARGE
+     TWAD Board /Chennai -5]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="273"
+						y="73"
+						width="107"
+						height="18"
+						key="textField-1"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{OPEN_BAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="273"
+						y="187"
+						width="107"
+						height="18"
+						key="textField-4"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOT_WITH_AMOUNT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="417"
+						y="73"
+						width="107"
+						height="18"
+						key="textField-6"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_OPEN_BAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="557"
+						y="73"
+						width="107"
+						height="18"
+						key="textField-12"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_BAL_2003}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="683"
+						y="62"
+						width="0"
+						height="180"
+						forecolor="#CC3300"
+						key="line-17"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="401"
+						y="70"
+						width="1"
+						height="172"
+						forecolor="#CC3300"
+						key="line-18"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="49"
+						y="271"
+						width="625"
+						height="21"
+						key="textField-15"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{nominee}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="523"
+						y="245"
+						width="79"
+						height="16"
+						key="staticText-60"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<text><![CDATA[CHECKED]]></text>
+				</staticText>
+				<line direction="TopDown">
+					<reportElement
+						x="259"
+						y="70"
+						width="1"
+						height="170"
+						forecolor="#CC3300"
+						key="line-19"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="19"
+						y="72"
+						width="231"
+						height="18"
+						forecolor="#CC3300"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{opening}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="19"
+						y="223"
+						width="230"
+						height="18"
+						forecolor="#CC3300"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{closing}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="273"
+						y="133"
+						width="107"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{INTEREST}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="417"
+						y="133"
+						width="107"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{IMP_INTEREST}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="14"
+						y="7"
+						width="663"
+						height="1"
+						key="line-20"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="417"
+						y="109"
+						width="107"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOTIMPREG_CR}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="417"
+						y="186"
+						width="107"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOTIMPREG_DB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="273"
+						y="109"
+						width="107"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new java.lang.Integer(($F{TOT_SUBS}.intValue())+
+$F{TOT_ARR}.intValue()+
+($F{TOT_REF}.intValue())
+ )]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="273"
+						y="223"
+						width="107"
+						height="18"
+						key="textField-16"
+						positionType="Float"
+						isPrintRepeatedValues="false"
+						isPrintInFirstWholeBand="true"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CB_REG}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="417"
+						y="223"
+						width="107"
+						height="18"
+						key="textField-17"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CB_IMPREG}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="24"
+						y="348"
+						width="229"
+						height="16"
+						forecolor="#2D4AB6"
+						key="staticText-61"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<text><![CDATA[* This Report is Not Authenticated]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="547"
+						y="9"
+						width="44"
+						height="16"
+						key="textField-19"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOTIMPREG_DB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="557"
+						y="109"
+						width="107"
+						height="18"
+						key="textField-20"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOT_IMP2003_CR}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="557"
+						y="183"
+						width="107"
+						height="18"
+						key="textField-21"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TTOT_IMP2003_DB}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="275"
+						y="152"
+						width="105"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOTAL_REG}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="417"
+						y="152"
+						width="107"
+						height="18"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOTAL_IMPREG}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="560"
+						y="223"
+						width="107"
+						height="16"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CB_IMP2003}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="557"
+						y="152"
+						width="107"
+						height="18"
+						key="textField-22"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOT_IMP2003}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						mode="Transparent"
+						x="57"
+						y="-56"
+						width="567"
+						height="25"
+						forecolor="#E7F2FB"
+						key="staticText-63"
+						stretchType="RelativeToBandHeight"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Center" rotation="None">
+						<font size="18" isStrikeThrough="false" />
+					</textElement>
+				<text><![CDATA[* This Report is Not Authenticated]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Transparent"
+						x="57"
+						y="93"
+						width="567"
+						height="25"
+						forecolor="#E7F2FB"
+						key="staticText-64"
+						stretchType="RelativeToBandHeight"
+						positionType="Float"/>
+					<box></box>
+					<textElement textAlignment="Center" rotation="None">
+						<font size="18" isStrikeThrough="false" />
+					</textElement>
+				<text><![CDATA[* This Report is Not Authenticated]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" pattern="##0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="557"
+						y="133"
+						width="107"
+						height="18"
+						key="textField-23"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOT_INT_IMP2003}]]></textFieldExpression>
+				</textField>
+			</band>
+		</summary>
+</jasperReport>

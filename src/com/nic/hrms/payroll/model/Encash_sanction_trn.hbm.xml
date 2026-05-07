@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+"http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping>
+    <class name="com.nic.hrms.payroll.model.Encash_sanction_trn_dao" table="HRM_PAY_ENCASH_FINAL_SAN_TRN" >
+      
+             
+        
+       <composite-id>
+       
+         <key-property name="empid" column="EMPLOYEE_ID" type="integer"/>
+         <key-property name="element_id" column="PAY_ELEMENT_ID" type="string" />
+               
+        </composite-id>
+
+        <property name="element_value" type="integer">
+            <column name="PAY_ELEMENT_VALUE_MONTH" length="6"  />
+        </property>
+        
+               <property name="element_encash_value" type="integer">
+            <column name="PAY_ELEMENT_VALUE_EL_ENCASH" length="6"  />
+        </property>
+        
+                <property name="uel_encash_value" type="integer">
+            <column name="PAY_ELEMENT_VALUE_UEL_ENCASH" length="6"  />
+        </property>
+  
+  
+     
+           <property name="updatedBy" type="string">
+            <column name="UPDATED_BY_USER_ID"  length="20"/>
+        </property>
+           <property name="updatedDate" type="java.sql.Timestamp">
+            <column name="UPDATED_DATE"  />
+        </property>
+       
+           <property name="processflowid" type="string">
+            <column name="PROCESS_FLOW_ID" length="2" />
+        </property>
+       
+    
+    
+    
+    
+    
+       
+          </class>
+               
+     
+</hibernate-mapping>
+
+
+
+

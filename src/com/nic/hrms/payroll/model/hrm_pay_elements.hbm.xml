@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN" "http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping>
+  <class name="com.nic.hrms.payroll.model.hrm_pay_elements_mst_dao" table="HRM_PAY_ELEMENTS_MST">
+    <id name="payElementId" column="PAY_ELEMENT_ID">
+      <generator class="assigned" />
+    </id>
+    <property name="payElementName" column="PAY_ELEMENT_NAME" />
+    <property name="payElementShortName" column="PAY_ELEMENT_SHORT_NAME" />
+    <property name="payElementOldCode" column="PAY_ELEMENT_OLD_CODE" />
+    <property name="payElementTypeId" column="PAY_ELEMENT_TYPE_ID" />
+    <property name="elementSubType" column="ELEMENT_SUB_TYPE" />
+    <property name="processFlowId" column="PROCESS_FLOW_ID" />
+    <property name="payElementValCatgeId" column="PAY_ELEMENT_VAL_CATGE_ID" />
+    <property name="printOrderSeq" column="PRINT_ORDER_SEQ" />
+    <property name="applicableOnlyToDeptn" column="APPLICABLE_ONLY_TO_DEPTN" />
+    <property name="activeStatus" column="ACTIVE_STATUS" />
+    <property name="payComApplicability" column="PAY_COM_APPLICABILITY" />
+  </class>
+</hibernate-mapping>

@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+"http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping>
+    <class name="com.nic.hrms.payroll.model.InclusionProcess" table="HRM_PAY_REG_BILL_PROC_INCLSN" >
+      
+      
+        
+          <composite-id>
+         <key-property name="process_id" column="PAY_PROCESS_ID" type="integer"/>
+      <key-property name="employee_id" column="EMPLOYEE_ID" type="integer" />
+               
+        </composite-id>
+
+        <property name="acct_code" type="integer">
+            <column name="ACCOUNTING_UNIT_ID" length="6" />
+        </property>
+
+       
+        <property name="acc_office_id" type="integer">
+            <column name="ACCOUNTING_FOR_OFFICE_ID" length="6" />
+        </property>
+
+		<property name="pay_groupid" type="string">
+            <column name="PAY_BILL_GROUP_ID" length="6" />
+        </property>
+        <property name="syear" type="integer">
+            <column name="PAY_PROCESS_YEAR" length="4" />
+        </property>
+             <property name="smonth" type="integer">
+            <column name="PAY_PROCESS_MONTH" length="2" />
+        </property>
+         <property name="sub_group" type="string">
+            <column name="PAY_BILL_SUB_GROUP_ID" length="50" />
+        </property>
+     
+           <property name="updatedBy" type="string">
+            <column name="UPDATED_BY_USER_ID"  />
+        </property>
+           <property name="updatedDate" type="java.sql.Timestamp">
+            <column name="UPDATED_DATE"  />
+        </property>
+       
+           <property name="processflowid" type="string">
+            <column name="PROCESS_FLOW_ID" length="2" />
+        </property>
+        
+          <property name="office_id" type="integer">
+            <column name="UPDATED_BY_OFFICE_ID" length="4" />
+        </property>
+       
+       
+       
+          </class>
+               
+     
+</hibernate-mapping>
+
+
+
+

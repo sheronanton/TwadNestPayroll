@@ -1,0 +1,774 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="handloomadvance"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="1133"
+		 pageHeight="595"
+		 columnWidth="1073"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="20"
+		 bottomMargin="20"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="month" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="year" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="account_code" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="UNITID" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="OFFICEID" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="SALESYEAR" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="SALESMONTH" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="PROCESSID" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="PAYGROUPID" isForPrompting="true" class="java.lang.Integer"/>
+	<queryString><![CDATA[select EMPLOYEE_ID,EMP_NAME,DESIGNATION,
+AMT_RECOVD_DUR_MONTH,PAY_BILL_GROUP_ID,PAY_BILL_SUBGROUP_ID,
+PAY_BILL_GROUP_ID||'-'||pay_bill_group_desc as division,
+PAY_BILL_SUBGROUP_ID||'-'||pay_bill_sub_group_desc as subdivision,
+LOAN_ADVANCE_AMOUNT,TOTAL_NO_INSTALMENTS,AMT_RECOVD_UPTO_PRV_MONTH,AMT_TOBE_RECOVD_DUR_MONTH,(coalesce(AMT_RECOVD_UPTO_PRV_MONTH,0)+coalesce(AMT_TOBE_RECOVD_DUR_MONTH,0)) as tot_amt_rec_to_end_of_mnt,
+(coalesce(LOAN_ADVANCE_AMOUNT,0)-(coalesce(AMT_RECOVD_UPTO_PRV_MONTH,0)+coalesce(AMT_TOBE_RECOVD_DUR_MONTH,0)) ) as bal_to_be_recoverd, no_of_inst_rec from
+(
+select
+EMPLOYEE_ID,
+AMT_RECOVD_DUR_MONTH,
+PAY_BILL_GROUP_ID,
+PAY_BILL_SUBGROUP_ID,
+LOAN_ADVANCE_AMOUNT,TOTAL_NO_INSTALMENTS,AMT_RECOVD_UPTO_PRV_MONTH,AMT_TOBE_RECOVD_DUR_MONTH,(coalesce(AMT_RECOVD_UPTO_PRV_MONTH,0)+coalesce(AMT_TOBE_RECOVD_DUR_MONTH,0)) as tot_amt_rec_to_end_of_mnt,
+(coalesce(LOAN_ADVANCE_AMOUNT,0)-(coalesce(AMT_RECOVD_UPTO_PRV_MONTH,0)+coalesce(AMT_TOBE_RECOVD_DUR_MONTH,0)) ) as bal_to_be_recoverd,CURRENT_INST_NO||'/'||TOTAL_NO_INSTALMENTS as no_of_inst_rec
+from HRM_PAY_EMP_RECOVERY_SCHEDULE
+where ACCOUNTING_UNIT_ID=$P{UNITID} and ACCOUNTING_FOR_OFFICE_ID=$P{OFFICEID} and SALARY_YEAR=$P{SALESYEAR} and SALARY_MONTH=$P{SALESMONTH} and SALARY_PROCESS_ID=$P{PROCESSID}
+and PAY_BILL_GROUP_ID=$P{PAYGROUPID} and pay_element_id='D34'
+)a
+join
+(
+select employee_id as emp_id, employee_name||'.'||EMPLOYEE_INITIAL AS EMP_NAME  from hrm_mst_employees
+)b
+on a.employee_id=b.emp_id
+join
+(select employee_id as cur_empid,designation_id from hrm_emp_current_posting )c
+on a.employee_id=c.cur_empid
+join
+(select designation_id,designation from hrm_mst_designations) desig
+on c.designation_id=desig.designation_id
+ join
+(select pay_bill_group_id,pay_bill_group_desc from hrm_pay_bill_group_mst)pay
+on a.pay_bill_group_id=pay.pay_bill_group_id
+ join
+(select pay_bill_subgroup_id,pay_bill_sub_group_desc,pay_bill_group_id from hrm_pay_bill_subgroup_mst) sub
+on a.pay_bill_subgroup_id=sub.pay_bill_subgroup_id and a.pay_bill_group_id=sub.pay_bill_group_id
+order by pay_bill_subgroup_id ,employee_id]]></queryString>
+
+	<field name="EMPLOYEE_ID" class="java.math.BigDecimal"/>
+	<field name="EMP_NAME" class="java.lang.String"/>
+	<field name="DESIGNATION" class="java.lang.String"/>
+	<field name="AMT_RECOVD_DUR_MONTH" class="java.math.BigDecimal"/>
+	<field name="PAY_BILL_GROUP_ID" class="java.lang.String"/>
+	<field name="PAY_BILL_SUBGROUP_ID" class="java.lang.String"/>
+	<field name="DIVISION" class="java.lang.String"/>
+	<field name="SUBDIVISION" class="java.lang.String"/>
+	<field name="LOAN_ADVANCE_AMOUNT" class="java.math.BigDecimal"/>
+	<field name="TOTAL_NO_INSTALMENTS" class="java.math.BigDecimal"/>
+	<field name="AMT_RECOVD_UPTO_PRV_MONTH" class="java.math.BigDecimal"/>
+	<field name="AMT_TOBE_RECOVD_DUR_MONTH" class="java.math.BigDecimal"/>
+	<field name="TOT_AMT_REC_TO_END_OF_MNT" class="java.math.BigDecimal"/>
+	<field name="BAL_TO_BE_RECOVERD" class="java.math.BigDecimal"/>
+	<field name="NO_OF_INST_REC" class="java.lang.String"/>
+
+	<variable name="sub_total" class="java.math.BigDecimal" resetType="Group" resetGroup="sub_group" calculation="Sum">
+		<variableExpression><![CDATA[$F{AMT_RECOVD_DUR_MONTH}]]></variableExpression>
+	</variable>
+	<variable name="division_total" class="java.math.BigDecimal" resetType="Group" resetGroup="division_group" calculation="Sum">
+		<variableExpression><![CDATA[$F{AMT_RECOVD_DUR_MONTH}]]></variableExpression>
+	</variable>
+
+		<group  name="division_group" >
+			<groupExpression><![CDATA[$F{PAY_BILL_GROUP_ID}]]></groupExpression>
+			<groupHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="30"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="false" pattern="#,##0.00" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="675"
+						y="5"
+						width="124"
+						height="16"
+						forecolor="#0A0303"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{division_total}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="483"
+						y="5"
+						width="179"
+						height="16"
+						forecolor="#0A0303"
+						key="element-8"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font fontName="" size="12"/>
+					</textElement>
+				<text><![CDATA[Division Total (Rs) :]]></text>
+				</staticText>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="1"
+						width="1048"
+						height="1"
+						key="line-9"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="29"
+						width="1048"
+						height="1"
+						key="line-10"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+			</band>
+			</groupFooter>
+		</group>
+		<group  name="sub_group" isStartNewPage="true" >
+			<groupExpression><![CDATA[$F{PAY_BILL_SUBGROUP_ID}]]></groupExpression>
+			<groupHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="30"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="false" pattern="#,##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="675"
+						y="8"
+						width="124"
+						height="16"
+						forecolor="#0A0303"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{sub_total}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="483"
+						y="8"
+						width="179"
+						height="16"
+						forecolor="#0A0303"
+						key="element-7"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement textAlignment="Right">
+						<font fontName="" size="12"/>
+					</textElement>
+				<text><![CDATA[Sub Division Total (Rs) :]]></text>
+				</staticText>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="1"
+						width="1048"
+						height="1"
+						key="line-8"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="172"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="50"
+						y="130"
+						width="43"
+						height="26"
+						key="staticText-2"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Emp-Code]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="105"
+						y="130"
+						width="125"
+						height="16"
+						key="staticText-3"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Name of the Employee]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="258"
+						y="130"
+						width="74"
+						height="16"
+						key="staticText-4"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Designation]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="5"
+						y="130"
+						width="38"
+						height="16"
+						key="staticText-7"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Sl-No]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="418"
+						y="130"
+						width="64"
+						height="16"
+						key="staticText-8"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Amount Advance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="510"
+						y="130"
+						width="54"
+						height="26"
+						key="staticText-9"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Tot. No. of Inst]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="579"
+						y="130"
+						width="83"
+						height="26"
+						key="staticText-10"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Amt Rec. to End of Prev. Month]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="668"
+						y="130"
+						width="83"
+						height="26"
+						key="staticText-11"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Amt Rec. during the Month]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="755"
+						y="130"
+						width="83"
+						height="26"
+						key="staticText-12"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Tot Amt Rec to End of Month]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="851"
+						y="130"
+						width="76"
+						height="26"
+						key="staticText-13"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Balance to be Recovered]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="941"
+						y="130"
+						width="65"
+						height="26"
+						key="staticText-14"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font pdfFontName="Helvetica-Bold" isBold="true"/>
+					</textElement>
+				<text><![CDATA[No of Inst. of Recovery]]></text>
+				</staticText>
+				<rectangle radius="0" >
+					<reportElement
+						x="5"
+						y="34"
+						width="1043"
+						height="76"
+						forecolor="#0C0202"
+						key="rectangle"/>
+					<graphicElement stretchType="NoStretch"/>
+				</rectangle>
+				<staticText>
+					<reportElement
+						x="48"
+						y="41"
+						width="100"
+						height="16"
+						forecolor="#0A0303"
+						key="element-1"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement>
+						<font fontName="" size="12"/>
+					</textElement>
+				<text><![CDATA[Division:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="47"
+						y="63"
+						width="101"
+						height="16"
+						forecolor="#0A0303"
+						key="element-2"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement>
+						<font fontName="" size="12"/>
+					</textElement>
+				<text><![CDATA[Sub-Div:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="47"
+						y="85"
+						width="101"
+						height="16"
+						forecolor="#0A0303"
+						key="element-3"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement>
+						<font fontName="" size="12"/>
+					</textElement>
+				<text><![CDATA[Account Code:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="784"
+						y="61"
+						width="93"
+						height="16"
+						forecolor="#0A0303"
+						key="element-5"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement>
+						<font fontName="" size="12"/>
+					</textElement>
+				<text><![CDATA[Date:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="787"
+						y="83"
+						width="93"
+						height="16"
+						forecolor="#0A0303"
+						key="element-6"/>
+					<box leftPadding="2" rightPadding="2">					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement>
+						<font fontName="" size="12"/>
+					</textElement>
+				<text><![CDATA[Page:]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" pattern="dd/MM/yyyy" isBlankWhenNull="false" evaluationTime="Report" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="890"
+						y="61"
+						width="121"
+						height="16"
+						forecolor="#0A0303"
+						key="textField-11"/>
+					<box></box>
+					<textElement>
+						<font fontName="Times-Roman" size="12"/>
+					</textElement>
+				<textFieldExpression   class="java.util.Date"><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="155"
+						y="85"
+						width="283"
+						height="16"
+						forecolor="#0A0303"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font fontName="Times-Roman" size="12"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{account_code}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="5"
+						y="4"
+						width="1065"
+						height="19"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="14" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA["Schedule Showing the recoveries towards Handloom Advance made from the Pay Bill for "+$P{month}+" "+$P{year}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Report" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						mode="Transparent"
+						x="890"
+						y="83"
+						width="121"
+						height="16"
+						forecolor="#0A0303"
+						backcolor="#FFFFFF"
+						key="textField-13"/>
+					<box>					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+</box>
+					<textElement>
+						<font fontName="Times-Roman" size="12"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA["" + $V{PAGE_NUMBER}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="157"
+						y="41"
+						width="440"
+						height="16"
+						forecolor="#0A0303"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font fontName="Times-Roman" size="12"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{DIVISION}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="156"
+						y="63"
+						width="441"
+						height="16"
+						forecolor="#0A0303"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font fontName="Times-Roman" size="12"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{SUBDIVISION}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="115"
+						width="1048"
+						height="1"
+						key="line-4"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="118"
+						width="1048"
+						height="1"
+						key="line-5"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="162"
+						width="1048"
+						height="1"
+						key="line-6"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="165"
+						width="1048"
+						height="1"
+						key="line-7"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.75" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="28"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="5"
+						y="4"
+						width="38"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Center">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="50"
+						y="4"
+						width="49"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{EMPLOYEE_ID}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="105"
+						y="4"
+						width="148"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{EMP_NAME}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="258"
+						y="4"
+						width="148"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{DESIGNATION}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="406"
+						y="4"
+						width="60"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{LOAN_ADVANCE_AMOUNT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="489"
+						y="5"
+						width="63"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOTAL_NO_INSTALMENTS}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="566"
+						y="4"
+						width="83"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{AMT_RECOVD_UPTO_PRV_MONTH}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="652"
+						y="4"
+						width="83"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{AMT_RECOVD_DUR_MONTH}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="744"
+						y="4"
+						width="81"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOT_AMT_REC_TO_END_OF_MNT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="845"
+						y="4"
+						width="74"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{BAL_TO_BE_RECOVERD}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="927"
+						y="4"
+						width="67"
+						height="15"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{NO_OF_INST_REC}]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="1"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="23"  isSplitAllowed="true" >
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="21"
+						width="1048"
+						height="1"
+						key="line-11"/>
+					<graphicElement stretchType="NoStretch"/>
+				</line>
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="50"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

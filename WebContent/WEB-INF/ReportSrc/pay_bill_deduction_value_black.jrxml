@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="pay_bill_deduction_value_black"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="1080"
+		 pageHeight="864"
+		 columnWidth="1020"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="emp_id" isForPrompting="true" class="java.math.BigDecimal"/>
+	<parameter name="unit_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="office_id" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="month" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="year" isForPrompting="true" class="java.lang.Integer"/>
+	<parameter name="pay_process_id" isForPrompting="true" class="java.lang.Integer"/>
+	<queryString><![CDATA[select LIST_SEQ_NO as "PAY_ELEMENT_ID",Pay_Element_Short_Name as "PAY_ELEMENT_SHORT_NAME",Pay_Ele_Val as "PAY_ELE_VAL",Employee_Id,instalment as "INSTALMENT" from 
+(
+SELECT caption.Pay_Element_Id as PAY_ELEMENT_ID,
+  Pay_Element_Short_Name,
+  
+  COALESCE(PAY_ELEMENT_VALUE,0,PAY_ELEMENT_VALUE)AS Pay_Ele_Val,
+  Employee_Id,
+  case when (instalment='0/0') then NULL else instalment end as instalment
+
+FROM
+  (SELECT Employee_Id,
+    Pay_Element_Id,
+    Pay_Element_Value,
+CASE when (PAY_ELEMENT_VALUE=0) then '0/0' else  Current_Inst_No || '/' || Total_No_Instalments end 
+AS Instalment,
+    Current_Inst_No
+    || '/'
+    || Total_No_Instalments AS Instalment1
+  FROM Hrm_Pay_Emp_Recovery_View
+  WHERE PAY_PROCESS_ID=$P{pay_process_id}::INT
+  AND Employee_Id     =$P{emp_id}::int
+  AND PAY_ELEMENT_ID IN (SELECT PAY_ELEMENT_ID FROM HRM_PAY_ELEMENTS_MST WHERE ACTIVE_STATUS='Y')
+  )Mst
+RIGHT OUTER JOIN
+  (SELECT Pay_Element_Id,
+    Pay_Element_Short_Name
+  FROM Hrm_Pay_Elements_Mst
+  WHERE Pay_Element_Type_Id='D'
+  AND (Pay_Element_Id NOT BETWEEN 'D91' AND 'D95') And ACTIVE_STATUS='Y' and PAY_COM_APPLICABILITY in ('both','6pay') 
+  UNION
+    (SELECT ms.PAY_ELEMENT_ID,
+      case when (Pay_Element_Short_Name='') then 'Misc.Ded' when (Pay_Element_Short_Name='null') then 'Misc.Ded' else Pay_Element_Short_Name  end as Pay_Element_Short_Name
+
+
+    FROM
+      (SELECT DISTINCT(PAY_ELEMENT_ID)
+      FROM HRM_PAY_EMP_RECOVERY_VIEW
+      WHERE (Pay_Element_Id BETWEEN 'D91' AND 'D95') 
+      AND PAY_PROCESS_ID=$P{pay_process_id}::INT
+      )ms
+    LEFT OUTER JOIN
+      (SELECT PAY_ELEMENT_ID,
+        PAY_ELEMENT_CAPTION_SHORT AS Pay_Element_Short_Name
+      FROM HRM_PAY_OFF_SPECIFIC_CAPTION
+      WHERE SALARY_YEAR           =$P{year}::INT
+      AND SALARY_MONTH            =$P{month}::INT
+      AND ACCOUNTING_FOR_OFFICE_ID=$P{office_id}::INT
+      AND ACCOUNTING_UNIT_ID  =$P{unit_id}::varchar
+      
+      )cap
+    ON cap.PAY_ELEMENT_ID=ms.PAY_ELEMENT_ID
+    )
+  )Caption ON Caption.Pay_Element_Id=Mst.Pay_Element_Id
+ )a
+ left outer join
+(select PAY_ELEMENT_ID,LIST_SEQ_NO from HRM_PAY_ELEMENTS_MST )b on b.PAY_ELEMENT_ID=a.PAY_ELEMENT_ID
+ 
+  
+ORDER BY Employee_Id,
+  LIST_SEQ_NO]]></queryString>
+
+	<field name="PAY_ELEMENT_ID" class="java.lang.String"/>
+	<field name="PAY_ELEMENT_SHORT_NAME" class="java.lang.String"/>
+	<field name="PAY_ELE_VAL" class="java.math.BigDecimal"/>
+	<field name="employee_id" class="java.math.BigDecimal"/>
+	<field name="INSTALMENT" class="java.lang.String"/>
+
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="9"  isSplitAllowed="true" >
+				<crosstab columnBreakOffset="2" >
+					<reportElement
+						mode="Transparent"
+						x="17"
+						y="0"
+						width="981"
+						height="8"
+						key="crosstab-1"
+						positionType="Float"
+						isRemoveLineWhenBlank="true"/>
+					<crosstabHeaderCell>						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabHeaderCell>					<rowGroup name="PAGE_NUMBER" width="0">
+						<bucket>
+							<bucketExpression class="java.lang.Integer"><![CDATA[$V{PAGE_NUMBER}]]></bucketExpression>
+						</bucket>
+					</rowGroup>
+					<columnGroup name="PAY_ELEMENT_ID" height="0" headerPosition="Center">
+						<bucket>
+							<bucketExpression class="java.lang.String"><![CDATA[$F{PAY_ELEMENT_ID}]]></bucketExpression>
+						</bucket>
+					</columnGroup>
+
+					<measure name="PAY_ELE_VAL_Nothing" class="java.math.BigDecimal">
+						<measureExpression><![CDATA[$F{PAY_ELE_VAL}]]></measureExpression>
+					</measure>
+					<measure name="inst" class="java.lang.String">
+						<measureExpression><![CDATA[$F{INSTALMENT}]]></measureExpression>
+					</measure>
+					<crosstabCell width="59" height="24">
+						<cellContents mode="Transparent">
+					<box></box>
+				<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="45"
+						height="12"
+						forecolor="#090404"
+						key="textField"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" lineSpacing="Single">
+						<font fontName="Bitstream Charter" size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{PAY_ELE_VAL_Nothing}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="12"
+						width="57"
+						height="12"
+						forecolor="#090404"
+						key="textField"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{inst}]]></textFieldExpression>
+				</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="59" height="24" columnTotalGroup="PAY_ELEMENT_ID">
+						<cellContents mode="Transparent">
+					<box></box>
+				<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="45"
+						height="12"
+						forecolor="#090404"
+						key="textField"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" lineSpacing="Single">
+						<font fontName="Bitstream Charter" size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{PAY_ELE_VAL_Nothing}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="12"
+						width="57"
+						height="12"
+						forecolor="#090404"
+						key="textField"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{inst}]]></textFieldExpression>
+				</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="59" height="24" rowTotalGroup="PAGE_NUMBER">
+						<cellContents mode="Transparent">
+					<box></box>
+				<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="45"
+						height="12"
+						forecolor="#090404"
+						key="textField"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" lineSpacing="Single">
+						<font fontName="Bitstream Charter" size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{PAY_ELE_VAL_Nothing}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="12"
+						width="57"
+						height="12"
+						forecolor="#090404"
+						key="textField"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{inst}]]></textFieldExpression>
+				</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="59" height="24" rowTotalGroup="PAGE_NUMBER" columnTotalGroup="PAY_ELEMENT_ID">
+						<cellContents mode="Transparent">
+					<box></box>
+				<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="45"
+						height="12"
+						forecolor="#090404"
+						key="textField"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" lineSpacing="Single">
+						<font fontName="Bitstream Charter" size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{PAY_ELE_VAL_Nothing}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="12"
+						width="57"
+						height="12"
+						forecolor="#090404"
+						key="textField"
+						isRemoveLineWhenBlank="true"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Bitstream Charter" size="10"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{inst}]]></textFieldExpression>
+				</textField>
+						</cellContents>
+					</crosstabCell>
+					<whenNoDataCell>						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</whenNoDataCell>					</crosstab>
+			</band>
+		</summary>
+</jasperReport>

@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="pay_summary_earning_subrep"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="1080"
+		 pageHeight="864"
+		 columnWidth="1020"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="unit_id" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="office_id" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="pay_group" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="pay_sub" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="year" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="month" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="pay_process_id" isForPrompting="true" class="java.lang.Integer"/>
+	<queryString><![CDATA[Select 
+mst.PAY_ELEMENT_ID,PAY_ELEMENT_NAME,pay_value,Credit_Ac_Head_Code,PAY_ELEMENT_TYPE_ID
+from 
+(Select 
+Pay_Element_Id,sum(Pay_Element_Value)as pay_value From Hrm_Pay_Emp_Earnings_Trn  Where
+
+Accounting_Unit_Id=$P{unit_id} And Accounting_For_Office_Id=$P{office_id} And Salary_Year=$P{year} And Salary_Month=$P{month} and PAY_BILL_GROUP_ID=$P{pay_group} and salary_process_id=$P{pay_process_id} and PAY_BILL_SUBGROUP_ID=$P{pay_sub} and Pay_Element_Value!=0 
+and Employee_Id Not In (Select  Employee_Id  From Hrm_Pay_Reg_Bill_Proc_Exclsn Where Accounting_Unit_Id=$P{unit_id} And Accounting_For_Office_Id=$P{office_id}
+And Pay_Bill_Group_Id=$P{pay_group} and pay_process_id=$P{pay_process_id} And Pay_Bill_Sub_Group_Id=$P{pay_sub} And Process_Flow_Id='FR' And Pay_Process_Year=$P{year} And Pay_Process_Month=$P{month})
+GROUP BY Pay_Element_Id)Mst
+Join 
+(Select Pay_Element_Id,Pay_Element_Name,PAY_ELEMENT_TYPE_ID From Hrm_Pay_Elements_Mst Where Pay_Element_Type_Id='E')Pay On Pay.Pay_Element_Id=Mst.Pay_Element_Id
+left outer Join
+(Select Pay_Element_Id,Credit_Ac_Head_Code From Hrm_Pay_Ac_Code_Saltype_Mst)Code On Code.Pay_Element_Id=Mst.Pay_Element_Id
+order by PAY_ELEMENT_ID]]></queryString>
+
+	<field name="PAY_ELEMENT_ID" class="java.lang.String"/>
+	<field name="PAY_ELEMENT_NAME" class="java.lang.String"/>
+	<field name="PAY_VALUE" class="java.math.BigDecimal"/>
+	<field name="CREDIT_AC_HEAD_CODE" class="java.math.BigDecimal"/>
+	<field name="PAY_ELEMENT_TYPE_ID" class="java.lang.String"/>
+
+	<variable name="tot_earning" class="java.math.BigDecimal" resetType="Group" resetGroup="pay_type" calculation="Sum">
+		<variableExpression><![CDATA[$F{PAY_VALUE}]]></variableExpression>
+	</variable>
+
+		<group  name="pay_type" >
+			<groupExpression><![CDATA[$F{PAY_ELEMENT_TYPE_ID}]]></groupExpression>
+			<groupHeader>
+			<band height="24"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="268"
+						y="2"
+						width="281"
+						height="17"
+						forecolor="#2A9033"
+						key="staticText-1"/>
+					<box></box>
+					<textElement textAlignment="Left">
+						<font fontName="Bitstream Vera Serif" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[EARNINGS]]></text>
+				</staticText>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="23"
+						width="1020"
+						height="1"
+						forecolor="#DE2A11"
+						key="line-3"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.8" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="28"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="false" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="710"
+						y="5"
+						width="184"
+						height="18"
+						forecolor="#B411C4"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font fontName="Bitstream Vera Serif" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$V{tot_earning}]]></textFieldExpression>
+				</textField>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="25"
+						width="1020"
+						height="1"
+						forecolor="#DE2A11"
+						key="line-1"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.8" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+				<line direction="TopDown">
+					<reportElement
+						x="0"
+						y="2"
+						width="1020"
+						height="1"
+						forecolor="#DE2A11"
+						key="line-2"/>
+					<graphicElement stretchType="NoStretch">
+					<pen lineWidth="0.8" lineStyle="Dashed"/>
+</graphicElement>
+				</line>
+				<staticText>
+					<reportElement
+						x="287"
+						y="5"
+						width="281"
+						height="17"
+						forecolor="#2A9033"
+						key="staticText-2"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font fontName="Bitstream Vera Serif" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Total Earnings :]]></text>
+				</staticText>
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="23"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="42"
+						y="2"
+						width="119"
+						height="18"
+						forecolor="#0C259C"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font fontName="Bitstream Vera Serif" pdfFontName="Helvetica" size="10" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{CREDIT_AC_HEAD_CODE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="211"
+						y="2"
+						width="310"
+						height="18"
+						forecolor="#0C259C"
+						key="textField"/>
+					<box></box>
+					<textElement>
+						<font fontName="Bitstream Vera Serif" pdfFontName="Helvetica" size="10" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{PAY_ELEMENT_NAME}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="551"
+						y="2"
+						width="140"
+						height="18"
+						forecolor="#0C259C"
+						key="textField"/>
+					<box></box>
+					<textElement textAlignment="Right">
+						<font fontName="Bitstream Vera Serif" pdfFontName="Helvetica" size="10" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{PAY_VALUE}]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>
